@@ -3,8 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E90D9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LittleWeiWei">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>LittleWeiWei</title>
-<link rel="icon" type="image/jpeg" href="./littleweiwei-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
 <style>
@@ -100,6 +107,35 @@
     transition: transform .12s, background .15s;
   }
   .nav-signin:hover { background: #fff; transform: translateY(-1px); }
+  .nav-dl {
+    width: 40px; height: 40px; border-radius: 999px; border: 0;
+    background: var(--snorlax-cream); color: var(--text-dark);
+    display: grid; place-items: center; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+    transition: transform .12s, background .15s;
+  }
+  .nav-dl:hover { background: #fff; transform: translateY(-1px); }
+  .install-modal {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(44, 62, 80, .48);
+    display: grid; place-items: center; padding: 18px;
+  }
+  .install-card {
+    background: #fff; border: 3px solid var(--text-dark); border-radius: 26px;
+    padding: 24px 22px; max-width: 390px; width: 100%; text-align: center;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .2);
+  }
+  .install-card h3 { margin: 0 0 10px; font-size: 1.35rem; color: var(--snorlax-blue); }
+  .install-card p { margin: 0 0 16px; font-weight: 700; line-height: 1.5; color: var(--text-dark); }
+  .install-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .install-btn-sec {
+    background: #EEE; color: var(--text-dark); border: 0; border-radius: 999px;
+    padding: 9px 18px; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .install-btn-pri {
+    background: var(--snorlax-blue); color: #fff; border: 0; border-radius: 999px;
+    padding: 9px 22px; font: inherit; font-weight: 800; cursor: pointer;
+  }
   .menu-btn {
     display: none;
     width: 40px;
@@ -373,6 +409,13 @@
         <a href="./littlemath/">Little Math</a>
       </div>
       <button class="nav-signin" type="button" data-soon="Account Sign in">Sign in</button>
+      <button class="nav-dl" id="install-btn" type="button" hidden aria-label="Install App" title="Install App">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </button>
       <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false">≡</button>
     </div>
   </div>
@@ -449,6 +492,17 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<div class="install-modal" id="install-modal" hidden role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+  <div class="install-card">
+    <h3 id="install-modal-title">Install LittleWeiWei</h3>
+    <p id="install-guide-text"></p>
+    <div class="install-actions">
+      <button class="install-btn-sec" id="install-dismiss" type="button">Don't show again</button>
+      <button class="install-btn-pri" id="install-ok" type="button">Got it</button>
+    </div>
+  </div>
+</div>
+
 <footer>
   LittleWeiWei • © 2026 Jack
 </footer>
@@ -472,6 +526,61 @@
     drawer.hidden = open;
     menuBtn.setAttribute('aria-expanded', String(!open));
   });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then((reg) => reg.update().catch(() => {})).catch(() => {});
+  }
+  (() => {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true;
+    let dismissed = false;
+    try { dismissed = localStorage.getItem('lww-install-dismissed') === '1'; } catch {}
+    if (isStandalone || dismissed) return;
+    const installBtn = document.getElementById('install-btn');
+    const modal = document.getElementById('install-modal');
+    const guideText = document.getElementById('install-guide-text');
+    const okBtn = document.getElementById('install-ok');
+    const dismissBtn = document.getElementById('install-dismiss');
+    const ua = navigator.userAgent || '';
+    const isIPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const isIPhone = /iPhone|iPod/.test(ua);
+    const isIOS = isIPad || isIPhone;
+    let deferredPrompt = null;
+    if (isIOS && installBtn) installBtn.hidden = false;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.hidden = false;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      if (installBtn) installBtn.hidden = true;
+      if (modal) modal.hidden = true;
+    });
+    if (okBtn) okBtn.onclick = () => { if (modal) modal.hidden = true; };
+    if (dismissBtn) dismissBtn.onclick = () => {
+      try { localStorage.setItem('lww-install-dismissed', '1'); } catch {}
+      if (installBtn) installBtn.hidden = true;
+      if (modal) modal.hidden = true;
+    };
+    if (installBtn) {
+      installBtn.onclick = async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const res = await deferredPrompt.userChoice.catch(() => null);
+          if (res && res.outcome === 'dismissed') {
+            try { localStorage.setItem('lww-install-dismissed', '1'); } catch {}
+          }
+          deferredPrompt = null;
+          installBtn.hidden = true;
+        } else if (isIOS && modal && guideText) {
+          guideText.textContent = isIPad
+            ? "1. Tap Share (↑) at the top-right of Safari → 2. Tap 'Add to Home Screen'"
+            : "1. Tap Share (↑) at the bottom of Safari → 2. Tap 'Add to Home Screen'";
+          modal.hidden = false;
+        }
+      };
+    }
+  })();
 </script>
 </body>
 </html>

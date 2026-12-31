@@ -1,0 +1,25 @@
+{
+  "name": "LittleWeiWei",
+  "short_name": "LittleWeiWei",
+  "description": "Cozy, ad-free learning games for kids: Little Words, Little Writing, and Little Math.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF0D9",
+  "theme_color": "#2E90D9",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
