@@ -618,6 +618,13 @@
     const stepHome = document.getElementById('auth-step-home');
     const stepForm = document.getElementById('auth-step-form');
     const openBtns = [document.getElementById('open-login'), document.getElementById('open-login-mob')];
+    const syncNavUser = () => {
+      let user = '';
+      try { user = localStorage.getItem('lww-user') || ''; } catch {}
+      const label = user ? `👤 ${user.split('@')[0]}` : 'Sign in';
+      if (openBtns[0]) openBtns[0].textContent = user ? `${label} · Out` : 'Sign in';
+      if (openBtns[1]) openBtns[1].textContent = user ? `${label} (Sign out)` : '👤 Sign in';
+    };
     let lang = 'zh', mode = 'login';
     const COPY = {
       zh: {
@@ -659,11 +666,23 @@
       subBtn.className = 'auth-big ' + (mode === 'login' ? 'green' : 'blue');
     };
     const open = () => {
+      let user = '';
+      try { user = localStorage.getItem('lww-user') || ''; } catch {}
+      if (user) {
+        try { localStorage.removeItem('lww-user'); } catch {}
+        syncNavUser();
+        toast.textContent = 'Signed out';
+        toast.hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(() => { toast.hidden = true; }, 2200);
+        return;
+      }
       stepHome.hidden = false; stepForm.hidden = true;
       document.getElementById('auth-form-msg').textContent = '';
       sync(); modal.hidden = false; drawer.hidden = true;
     };
     openBtns.forEach(b => b && b.addEventListener('click', open));
+    syncNavUser();
     document.getElementById('auth-close').onclick = () => { modal.hidden = true; };
     document.getElementById('auth-skip').onclick = () => { modal.hidden = true; };
     document.getElementById('auth-zh').onclick = () => { lang = 'zh'; sync(); };
@@ -673,7 +692,15 @@
     document.getElementById('auth-back').onclick = () => { stepForm.hidden = true; stepHome.hidden = false; };
     stepForm.onsubmit = (e) => {
       e.preventDefault();
-      document.getElementById('auth-form-msg').textContent = COPY[lang].soonMsg;
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) return;
+      try { localStorage.setItem('lww-user', email); } catch {}
+      syncNavUser();
+      modal.hidden = true;
+      toast.textContent = `✨ ${email}`;
+      toast.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { toast.hidden = true; }, 2400);
     };
   })();
 
