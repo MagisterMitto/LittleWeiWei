@@ -716,32 +716,38 @@ renderCrayons();
 board.setColor(state.colorHex);
 loadCurrentItem();
 
-// Shared LittleWeiWei login check (pops up if not logged in yet)
-(() => {
-  let user = '', skipped = false;
-  try { user = localStorage.getItem('lww-user') || ''; skipped = sessionStorage.getItem('lww-skip-login') === '1'; } catch {}
-  if (user || skipped) return;
+// Shared LittleWeiWei login check (Supabase Auth)
+(async () => {
+  const userObj = window.LWWAuth ? await window.LWWAuth.getUser() : null;
+  let skipped = false;
+  try { skipped = sessionStorage.getItem('lww-skip-login') === '1'; } catch {}
+  if (userObj || skipped) return;
   const modal = document.getElementById('authModal');
   const stepHome = document.getElementById('authStepHome');
   const stepForm = document.getElementById('authStepForm');
+  const formMsg = document.getElementById('authFormMsg');
   if (!modal) return;
   let lang = 'zh', mode = 'login';
   const COPY = {
     zh: {
       title: '欢迎来到 LittleWeiWei!', sub: '换手机、重装游戏，进度都不会不见。',
+      google: '用 Google / Gmail 直接登录',
       login: '我有账号 · 登录', h1: '已经绑定过 email 的，用 email + 密码登录',
-      reg: '创建新账号', h2: '第一次用：输入 email，收验证码',
+      reg: '创建新账号', h2: '第一次用：输入 email 和密码注册',
       skip: '先玩，之后再绑定', note: '登入只用来保存进度，不会寄广告。',
       back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
-      pass: '密码', submitLogin: '登录', submitReg: '发送验证码 / 创建'
+      pass: '密码 (至少6位)', submitLogin: '登录', submitReg: '创建账号',
+      checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
     },
     en: {
       title: 'Welcome to LittleWeiWei!', sub: 'Keep your progress across phones & devices.',
-      login: 'I have an account · Sign in', h1: 'Already linked an email? Sign in with email + password',
-      reg: 'Create New Account', h2: 'First time: enter email to get a verification code',
+      google: 'Continue with Google / Gmail',
+      login: 'I have an account · Sign in', h1: 'Already have an account? Sign in with email + password',
+      reg: 'Create New Account', h2: 'First time: enter email & password to register',
       skip: 'Play first, link later', note: 'Email is only used to save progress. No spam.',
       back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
-      pass: 'Password', submitLogin: 'Sign in', submitReg: 'Send Code / Create'
+      pass: 'Password (min 6 chars)', submitLogin: 'Sign in', submitReg: 'Create Account',
+      checkMail: 'Account created! Check your email inbox to confirm.'
     }
   };
   const sync = () => {
@@ -753,6 +759,7 @@ loadCurrentItem();
     enB.style.color = lang === 'en' ? '#fff' : '#4A3520';
     document.getElementById('authTitle').textContent = c.title;
     document.getElementById('authSub').textContent = c.sub;
+    document.getElementById('authGoogleLbl').textContent = c.google;
     document.getElementById('authGoLogin').textContent = c.login;
     document.getElementById('authH1').textContent = c.h1;
     document.getElementById('authGoReg').textContent = c.reg;
@@ -773,14 +780,24 @@ loadCurrentItem();
   document.getElementById('authSkip').onclick = dismiss;
   document.getElementById('authZh').onclick = () => { lang = 'zh'; sync(); };
   document.getElementById('authEn').onclick = () => { lang = 'en'; sync(); };
-  document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); sync(); };
-  document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); sync(); };
+  document.getElementById('authGoogle').onclick = async () => {
+    const res = await window.LWWAuth.signInWithGoogle();
+    if (res && res.error) alert(res.error.message);
+  };
+  document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); formMsg.textContent = ''; sync(); };
+  document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); formMsg.textContent = ''; sync(); };
   document.getElementById('authBack').onclick = () => { stepForm.classList.add('hidden'); stepHome.classList.remove('hidden'); };
-  stepForm.onsubmit = (e) => {
+  stepForm.onsubmit = async (e) => {
     e.preventDefault();
     const email = document.getElementById('authEmail').value.trim();
-    if (!email) return;
-    try { localStorage.setItem('lww-user', email); } catch {}
+    const pass = document.getElementById('authPass').value;
+    if (!email || !pass) return;
+    formMsg.textContent = '...';
+    const res = mode === 'login'
+      ? await window.LWWAuth.signInEmail(email, pass)
+      : await window.LWWAuth.signUpEmail(email, pass);
+    if (res.error) { formMsg.textContent = res.error.message; return; }
+    if (mode === 'reg' && (!res.data || !res.data.session)) { formMsg.textContent = COPY[lang].checkMail; return; }
     modal.classList.add('hidden');
   };
   sync();

@@ -313,6 +313,7 @@
   .auth-big { width: 100%; padding: 12px 16px; border-radius: 999px; border: 3px solid #3D2814; font: inherit; font-weight: 800; font-size: 1.1rem; color: #fff; box-shadow: 0 4px 0 #3D2814; text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
   .auth-big.green { background: linear-gradient(180deg, #52D068 0%, #2AA844 100%); }
   .auth-big.blue { background: linear-gradient(180deg, #4DA6FF 0%, #2278E6 100%); }
+  .auth-big.google { background: #fff; color: #2C3E50; text-shadow: none; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
   .auth-hint { margin: 6px 0 14px; font-size: .82rem; font-weight: 700; color: #7A634E; }
   .auth-skip { background: none; border: 0; font: inherit; font-weight: 800; font-size: .92rem; color: #5C4632; text-decoration: underline; text-underline-offset: 4px; }
   .auth-note { margin: 10px 0 0; font-size: .76rem; font-weight: 600; color: #8C7762; }
@@ -473,6 +474,10 @@
     <div id="auth-step-home">
       <h3 id="auth-title">欢迎来到 LittleWeiWei!</h3>
       <p class="auth-sub" id="auth-sub">换手机、重装游戏，进度都不会不见。</p>
+      <button class="auth-big google" id="auth-google" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+        <span id="auth-google-lbl">用 Google / Gmail 直接登录</span>
+      </button>
       <button class="auth-big green" id="auth-go-login" type="button">我有账号 · 登录</button>
       <p class="auth-hint" id="auth-h1">已经绑定过 email 的，用 email + 密码登录</p>
       <button class="auth-big blue" id="auth-go-reg" type="button">创建新账号</button>
@@ -486,10 +491,13 @@
       <input class="auth-input" id="auth-email" type="email" placeholder="Email" required>
       <input class="auth-input" id="auth-pass" type="password" placeholder="密码" required>
       <button class="auth-big green" id="auth-submit" type="submit">登录</button>
+      <p class="auth-note" id="auth-form-msg" style="text-align:center"></p>
     </form>
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../auth.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -1053,29 +1061,35 @@
 
   syncUI();
 
-  // ---- Shared Login Check (pops up if not logged in yet) ----
-  (() => {
-    let user = '', skipped = false;
-    try { user = localStorage.getItem('lww-user') || ''; skipped = sessionStorage.getItem('lww-skip-login') === '1'; } catch {}
-    if (user || skipped) return;
+  // ---- Shared Login Check (Supabase Auth) ----
+  (async () => {
+    const userObj = window.LWWAuth ? await window.LWWAuth.getUser() : null;
+    let skipped = false;
+    try { skipped = sessionStorage.getItem('lww-skip-login') === '1'; } catch {}
+    if (userObj || skipped) return;
     const modal = $('#auth-modal'), stepHome = $('#auth-step-home'), stepForm = $('#auth-step-form');
+    const formMsg = $('#auth-form-msg');
     let lang = state.lang, mode = 'login';
     const COPY = {
       zh: {
         title: '欢迎来到 LittleWeiWei!', sub: '换手机、重装游戏，进度都不会不见。',
+        google: '用 Google / Gmail 直接登录',
         login: '我有账号 · 登录', h1: '已经绑定过 email 的，用 email + 密码登录',
-        reg: '创建新账号', h2: '第一次用：输入 email，收验证码',
+        reg: '创建新账号', h2: '第一次用：输入 email 和密码注册',
         skip: '先玩，之后再绑定', note: '登入只用来保存进度，不会寄广告。',
         back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
-        pass: '密码', submitLogin: '登录', submitReg: '发送验证码 / 创建'
+        pass: '密码 (至少6位)', submitLogin: '登录', submitReg: '创建账号',
+        checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
       },
       en: {
         title: 'Welcome to LittleWeiWei!', sub: 'Keep your progress across phones & devices.',
-        login: 'I have an account · Sign in', h1: 'Already linked an email? Sign in with email + password',
-        reg: 'Create New Account', h2: 'First time: enter email to get a verification code',
+        google: 'Continue with Google / Gmail',
+        login: 'I have an account · Sign in', h1: 'Already have an account? Sign in with email + password',
+        reg: 'Create New Account', h2: 'First time: enter email & password to register',
         skip: 'Play first, link later', note: 'Email is only used to save progress. No spam.',
         back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
-        pass: 'Password', submitLogin: 'Sign in', submitReg: 'Send Code / Create'
+        pass: 'Password (min 6 chars)', submitLogin: 'Sign in', submitReg: 'Create Account',
+        checkMail: 'Account created! Check your email inbox to confirm.'
       }
     };
     const sync = () => {
@@ -1083,6 +1097,7 @@
       $('#auth-zh').classList.toggle('on', lang === 'zh');
       $('#auth-en').classList.toggle('on', lang === 'en');
       $('#auth-title').textContent = c.title; $('#auth-sub').textContent = c.sub;
+      $('#auth-google-lbl').textContent = c.google;
       $('#auth-go-login').textContent = c.login; $('#auth-h1').textContent = c.h1;
       $('#auth-go-reg').textContent = c.reg; $('#auth-h2').textContent = c.h2;
       $('#auth-skip').textContent = c.skip; $('#auth-note').textContent = c.note;
@@ -1098,14 +1113,23 @@
     $('#auth-skip').onclick = dismiss;
     $('#auth-zh').onclick = () => { lang = 'zh'; sync(); };
     $('#auth-en').onclick = () => { lang = 'en'; sync(); };
-    $('#auth-go-login').onclick = () => { mode = 'login'; stepHome.hidden = true; stepForm.hidden = false; sync(); };
-    $('#auth-go-reg').onclick = () => { mode = 'reg'; stepHome.hidden = true; stepForm.hidden = false; sync(); };
+    $('#auth-google').onclick = async () => {
+      const res = await window.LWWAuth.signInWithGoogle();
+      if (res && res.error) alert(res.error.message);
+    };
+    $('#auth-go-login').onclick = () => { mode = 'login'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
+    $('#auth-go-reg').onclick = () => { mode = 'reg'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
     $('#auth-back').onclick = () => { stepForm.hidden = true; stepHome.hidden = false; };
-    stepForm.onsubmit = (e) => {
+    stepForm.onsubmit = async (e) => {
       e.preventDefault();
-      const email = $('#auth-email').value.trim();
-      if (!email) return;
-      try { localStorage.setItem('lww-user', email); } catch {}
+      const email = $('#auth-email').value.trim(), pass = $('#auth-pass').value;
+      if (!email || !pass) return;
+      formMsg.textContent = '...';
+      const res = mode === 'login'
+        ? await window.LWWAuth.signInEmail(email, pass)
+        : await window.LWWAuth.signUpEmail(email, pass);
+      if (res.error) { formMsg.textContent = res.error.message; return; }
+      if (mode === 'reg' && (!res.data || !res.data.session)) { formMsg.textContent = COPY[lang].checkMail; return; }
       modal.hidden = true;
     };
     sync();

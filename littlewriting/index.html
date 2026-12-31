@@ -167,6 +167,10 @@
       <div id="authStepHome">
         <h3 id="authTitle" style="margin:0 0 6px;font-size:1.4rem;color:#3D2814">欢迎来到 LittleWeiWei!</h3>
         <p id="authSub" style="margin:0 0 16px;font-size:.92rem;font-weight:700;color:#5C4632">换手机、重装游戏，进度都不会不见。</p>
+        <button id="authGoogle" type="button" style="width:100%;padding:11px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.05rem;color:#2C3E50;background:#fff;box-shadow:0 4px 0 #3D2814;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+          <span id="authGoogleLbl">用 Google / Gmail 直接登录</span>
+        </button>
         <button id="authGoLogin" type="button" style="width:100%;padding:12px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#52D068 0%,#2AA844 100%);box-shadow:0 4px 0 #3D2814;cursor:pointer">我有账号 · 登录</button>
         <p id="authH1" style="margin:6px 0 14px;font-size:.82rem;font-weight:700;color:#7A634E">已经绑定过 email 的，用 email + 密码登录</p>
         <button id="authGoReg" type="button" style="width:100%;padding:12px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#4DA6FF 0%,#2278E6 100%);box-shadow:0 4px 0 #3D2814;cursor:pointer">创建新账号</button>
@@ -180,6 +184,7 @@
         <input id="authEmail" type="email" placeholder="Email" required style="width:100%;padding:10px 14px;border-radius:14px;border:2.5px solid #4A3520;background:#fff;font:inherit;font-size:1rem">
         <input id="authPass" type="password" placeholder="密码" required style="width:100%;padding:10px 14px;border-radius:14px;border:2.5px solid #4A3520;background:#fff;font:inherit;font-size:1rem">
         <button id="authSubmit" type="submit" style="width:100%;padding:12px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#52D068 0%,#2AA844 100%);box-shadow:0 4px 0 #3D2814;cursor:pointer">登录</button>
+        <p id="authFormMsg" style="margin:4px 0 0;font-size:.8rem;font-weight:700;color:#7A634E;text-align:center"></p>
       </form>
     </div>
   </div>
@@ -264,6 +269,8 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toastMsg"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../auth.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
