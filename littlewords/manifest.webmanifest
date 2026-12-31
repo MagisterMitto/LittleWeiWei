@@ -1,0 +1,25 @@
+{
+  "name": "Little Words 小小词语",
+  "short_name": "Little Words",
+  "description": "A picture-word game for little ones in 中文, 台語, English, 日本語, and 한국어.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF6D6",
+  "theme_color": "#FFF6D6",
+  "icons": [
+    {
+      "src": "./little-words-img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./little-words-img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

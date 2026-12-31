@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Little Writing" />
+  <meta name="theme-color" content="#FFF9EE" />
+  <title>Little Writing · 小小写字</title>
+  <link rel="icon" type="image/png" href="./img/icon-192.png" />
+  <link rel="apple-touch-icon" href="./img/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar: Logo, 4 Big Category Tabs, Star Counter & Sound Toggle -->
+    <header class="top-bar">
+      <div class="brand" aria-label="Little Writing">
+        <a href="../" title="Back to LittleWeiWei" aria-label="Back to LittleWeiWei" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#FFF3C4;border:2px solid #FFD447;font-size:1.1rem;flex-shrink:0">🏠</a>
+        <span class="brand-icon">✏️</span>
+        <span class="brand-title">Little Writing</span>
+      </div>
+
+      <nav class="category-tabs" id="categoryTabs" aria-label="Categories"></nav>
+
+      <div class="top-actions">
+        <button class="avatar-btn" id="meBtn" aria-label="About Jack" title="Hi, I'm Jack!">
+          <img src="img/jack-avatar.png" alt="Jack" />
+        </button>
+        <button class="star-badge" id="starBadge" title="Stars earned (tap to manage)">
+          <span class="star-icon">⭐</span>
+          <span id="starCount">0</span>
+        </button>
+        <button class="icon-btn share-top-btn" id="shareBtn" aria-label="Share App" title="Share">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+        <button class="icon-btn hidden" id="installBtn" aria-label="Install App" title="Install App">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="fullscreenBtn" aria-label="Full Screen" title="Full Screen">
+          ⛶
+        </button>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Item Picker Strip -->
+    <section class="item-strip-wrap">
+      <button class="nav-arrow" id="prevBtn" aria-label="Previous">◀</button>
+      <div class="item-strip" id="itemStrip" role="listbox" aria-label="Choose a character or shape"></div>
+      <button class="nav-arrow" id="nextBtn" aria-label="Next">▶</button>
+    </section>
+
+    <!-- Main Workspace: Info + Huge Finger Canvas + Crayon Dock -->
+    <main class="workspace">
+      <div class="canvas-stage">
+        <!-- Current Character / Word Pill -->
+        <div class="prompt-pill" id="promptPill">
+          <button class="speak-btn" id="speakBtn" aria-label="Listen">
+            <span class="prompt-emoji" id="promptEmoji">🐼</span>
+            <span class="prompt-label" id="promptLabel">yī · One</span>
+            <span class="speak-wave">🔈</span>
+          </button>
+          <div class="stroke-info-wrap">
+            <button class="case-toggle-btn hidden" id="caseToggleBtn" aria-label="Switch Big or Small Letters">
+              Aa · Big ABC
+            </button>
+            <span class="stroke-name-badge hidden" id="strokeNameBadge"></span>
+            <div class="stroke-dots" id="strokeDots" aria-label="Stroke progress"></div>
+          </div>
+        </div>
+
+        <!-- Drawing Canvas Container -->
+        <div class="board-frame" id="boardFrame">
+          <canvas id="guideCanvas"></canvas>
+          <canvas id="drawCanvas"></canvas>
+          <canvas id="confettiCanvas"></canvas>
+
+          <!-- Floating Celebration Overlay -->
+          <div class="celebrate-banner hidden" id="celebrateBanner">
+            <div class="celebrate-emoji">🎉</div>
+            <div class="celebrate-text" id="celebrateText">Great Job!</div>
+            <div class="celebrate-actions">
+              <button class="repeat-big-btn" id="celebrateRepeatBtn">↻ Repeat</button>
+              <button class="next-big-btn" id="celebrateNextBtn">Next ▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Controls: Crayons + Action Buttons -->
+        <div class="controls-dock">
+          <div class="crayon-palette" id="crayonPalette" aria-label="Choose crayon color"></div>
+
+          <div class="action-buttons">
+            <button class="action-btn btn-demo" id="demoBtn" title="Watch how to write">
+              <span>✏️</span>
+              <span class="btn-text">Watch</span>
+            </button>
+            <button class="action-btn btn-speed" id="speedBtn" title="Change Draw & Sound Speed">
+              <span class="speed-arrows" id="speedIcon">▶▶▶</span>
+              <span class="btn-text" id="speedLabel">Fast</span>
+            </button>
+            <button class="action-btn btn-clear" id="clearBtn" title="Erase drawing">
+              <svg class="btn-svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+                <path d="M15.5 3.5 L20.5 8.5 L10 19 L4 19 L3 18 L15.5 3.5 Z" fill="#FF70A6" stroke="#3D314A" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M9.5 9.5 L14.5 14.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M4 19 L14 19" stroke="#4DA8FF" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              <span class="btn-text">Erase</span>
+            </button>
+            <button class="action-btn btn-next" id="nextBottomBtn" title="Next">
+              <svg class="btn-svg" viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <circle cx="12" cy="12" r="10" fill="#43C67A"/>
+                <polygon points="10,7.5 17,12 10,16.5" fill="#FFFFFF"/>
+              </svg>
+              <span class="btn-text">Next</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Install App Guide Modal (iPhone / iPad Safari) -->
+  <div class="modal hidden" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="installModalTitle">Install Little Writing</h2>
+        <button class="icon-btn" id="installModalClose" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="installGuideText" style="margin:0 0 14px;font-weight:600;line-height:1.5"></p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="danger-btn" id="installDismissBtn" style="background:#eee;color:#333;border-color:#ccc">Don't show again</button>
+          <button class="danger-btn" id="installOkBtn" style="background:#FF8A5B;color:#fff;border-color:#E56E40">Got it</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">⚙️ Settings</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Close Settings">✕</button>
+      </div>
+      <div class="settings-list">
+        <button class="setting-row" id="autoDemoBtn">
+          <span>👆 Auto-Watch Demo</span>
+          <span class="setting-pill" id="autoDemoStatus">ON</span>
+        </button>
+        <button class="setting-row" id="musicBtn">
+          <span>🎵 Background Music</span>
+          <span class="setting-pill" id="musicStatus">ON</span>
+        </button>
+        <button class="setting-row" id="soundBtn">
+          <span>🔊 Voice &amp; Sounds</span>
+          <span class="setting-pill" id="soundStatus">ON</span>
+        </button>
+        <button class="setting-row" id="settingsShareBtn">
+          <span>📤 Share Little Writing</span>
+          <span class="setting-pill">Share</span>
+        </button>
+        <button class="setting-row danger" id="resetStarsBtn">
+          <span>🔄 Restart Stars &amp; Progress</span>
+          <span class="setting-pill danger" id="resetStarsLabel">Reset</span>
+        </button>
+      </div>
+      <div class="profile-card" id="settingsProfileCard" role="button" tabindex="0">
+        <img class="profile-avatar-img" src="img/jack-avatar.png" alt="Jack" />
+        <div class="profile-info">
+          <div class="profile-name">Hi, I'm Jack! 👋</div>
+          <div class="profile-sub">Little Writing · 小小写字</div>
+        </div>
+      </div>
+      <div class="copyright-footer">© 2026 Jack (MagisterMitto). Drawings, music and game design: all rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- About Jack Modal (like Little Words) -->
+  <div class="modal-backdrop hidden" id="meModal" role="dialog" aria-modal="true" aria-labelledby="meTitle">
+    <div class="modal-card me-modal-card">
+      <img class="me-avatar" src="img/jack-avatar.png" alt="Jack's drawing of himself" />
+      <h2 id="meTitle" class="me-title">Hi, I'm Jack! 👋 <span>我是 Jack！</span></h2>
+      <p class="me-text">I made Little Writing for my family and yours: free, no ads, for kids learning Chinese, ABC, Numbers &amp; Shapes.</p>
+      <button class="setting-row share-highlight" id="meShareBtn">
+        <span>📤 Share the app</span>
+        <span class="setting-pill">Share</span>
+      </button>
+      <p class="copyright-footer">© 2026 Jack (MagisterMitto). Drawings, music and game design: all rights reserved.</p>
+      <button class="modal-close-wide" id="closeMeBtn">✕ Close</button>
+    </div>
+  </div>
+
+  <!-- Share Modal (like Little Words) -->
+  <div class="modal-backdrop hidden" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="shareTitle">📤 Share with friends</h2>
+        <button class="icon-btn" id="closeShareBtn" aria-label="Close Share">✕</button>
+      </div>
+      <p class="share-desc">Free for every family. Send the link to friends, family or your child's teacher.</p>
+      <div class="share-grid">
+        <button class="share-chip sh-native hidden" id="shNativeBtn">📲 Share…</button>
+        <button class="share-chip sh-ig" id="shIgBtn">Instagram</button>
+        <button class="share-chip sh-xhs" id="shXhsBtn">小红书</button>
+        <a class="share-chip sh-wa" id="shWaLink" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="share-chip sh-line" id="shLineLink" target="_blank" rel="noopener">LINE</a>
+        <a class="share-chip sh-fb" id="shFbLink" target="_blank" rel="noopener">Facebook</a>
+        <a class="share-chip sh-tg" id="shTgLink" target="_blank" rel="noopener">Telegram</a>
+        <button class="share-chip sh-copy" id="shCopyBtn">🔗 Copy link</button>
+      </div>
+      <p class="share-url-text" id="shareUrlText"></p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toastMsg"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
