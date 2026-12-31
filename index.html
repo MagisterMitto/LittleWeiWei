@@ -71,15 +71,72 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
   }
   .brand-ico img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 20px;
     font-weight: 700;
     font-size: 1.05rem;
   }
   .nav-links a { opacity: .92; transition: opacity .15s; }
   .nav-links a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+  .nav-signin {
+    background: var(--snorlax-cream);
+    color: var(--text-dark);
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 18px;
+    font: inherit;
+    font-weight: 800;
+    font-size: .95rem;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+    transition: transform .12s, background .15s;
+  }
+  .nav-signin:hover { background: #fff; transform: translateY(-1px); }
+  .menu-btn {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    border: 2px solid rgba(255, 255, 255, .55);
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 800;
+    cursor: pointer;
+    place-items: center;
+  }
+
+  /* Mobile 3-line dropdown drawer */
+  .mobile-drawer {
+    background: #fff;
+    color: var(--text-dark);
+    border-top: 1px solid rgba(44, 62, 80, .1);
+    padding: 10px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 10px 24px rgba(44, 62, 80, .12);
+  }
+  .mobile-drawer a, .mobile-drawer button {
+    text-align: left;
+    background: #FFFDF7;
+    border: 1.5px solid rgba(44, 62, 80, .12);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-dark);
+    cursor: pointer;
+  }
 
   /* ---- Hero (Big Logo + Clean Title) ---- */
   .hero {
@@ -141,13 +198,12 @@
     gap: 20px;
   }
 
-  /* Big Featured Live Apps (2 columns) */
+  /* Big Featured Live Apps (2 columns on all screens) */
   .apps-live {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
   }
-  @media (max-width: 600px) { .apps-live { grid-template-columns: 1fr; } }
 
   .app-card {
     background: #fff;
@@ -205,13 +261,12 @@
   }
   .app-card:hover .btn { background: var(--snorlax-blue-hover); border-color: var(--snorlax-blue-hover); }
 
-  /* Compact Coming Soon Row */
+  /* Compact Coming Soon Row (2 columns on all screens) */
   .apps-soon {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
-  @media (max-width: 560px) { .apps-soon { grid-template-columns: 1fr; } }
 
   .soon-card {
     background: #FFFCF4;
@@ -278,7 +333,28 @@
 
   @media (max-width: 680px) {
     .hero-copy { text-align: center; }
-    .nav-links { display: none; }
+    .nav-links, .nav-signin { display: none; }
+    .menu-btn { display: grid; }
+  }
+  @media (max-width: 600px) {
+    .hero { padding: 14px 14px 44px; }
+    .hero-in { gap: 12px; }
+    .hero-logo { width: 92px; height: 92px; border-radius: 22px; border-width: 3px; }
+    .hero h1 { font-size: 1.85rem; margin-bottom: 2px; }
+    .hero-sub { font-size: .95rem; }
+    .main { padding: 0 12px 28px; }
+    .hub-card { margin-top: -30px; padding: 14px 12px; gap: 12px; border-radius: 22px; }
+    .apps-live { gap: 10px; }
+    .app-card { padding: 14px 8px; gap: 8px; border-radius: 20px; border-width: 2.5px; }
+    .app-ico { width: clamp(84px, 25vw, 120px); height: clamp(84px, 25vw, 120px); border-radius: 22px; }
+    .app-card h2 { font-size: clamp(1rem, 4vw, 1.25rem); }
+    .btn { font-size: .9rem; padding: 6px 16px; }
+    .apps-soon { gap: 8px; }
+    .soon-card { padding: 8px 10px; gap: 8px; border-radius: 14px; }
+    .soon-ico { width: 34px; height: 34px; border-radius: 10px; }
+    .soon-ico svg { width: 22px; height: 22px; }
+    .soon-title { font-size: .82rem; line-height: 1.15; }
+    .soon-pill { display: none; }
   }
 </style>
 </head>
@@ -290,10 +366,21 @@
       <span class="brand-ico"><img src="./littleweiwei-logo.jpg" alt="LittleWeiWei"></span>
       <span>LittleWeiWei</span>
     </a>
-    <div class="nav-links">
-      <a href="./littlewords/">Little Words</a>
-      <a href="./littlewriting/">Little Writing</a>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="./littlewords/">Little Words</a>
+        <a href="./littlewriting/">Little Writing</a>
+      </div>
+      <button class="nav-signin" type="button" data-soon="Account Sign in">Sign in</button>
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false">≡</button>
     </div>
+  </div>
+  <div class="mobile-drawer" id="mobile-drawer" hidden>
+    <a href="./littlewords/">▶ Little Words 小小词语</a>
+    <a href="./littlewriting/">✏️ Little Writing 小小书写</a>
+    <button type="button" data-soon="Little Math 小小数学">🔢 Little Math (Soon)</button>
+    <button type="button" data-soon="WeiWei Story">📖 WeiWei Story (Soon)</button>
+    <button type="button" data-soon="Account Sign in">👤 Sign in (Soon)</button>
   </div>
 </nav>
 
@@ -367,14 +454,22 @@
 
 <script>
   let timer;
+  const toast = document.getElementById('toast');
   document.querySelectorAll('[data-soon]').forEach(el => {
     el.addEventListener('click', () => {
-      const t = document.getElementById('toast');
-      t.textContent = `✨ ${el.dataset.soon} is coming soon!`;
-      t.hidden = false;
+      toast.textContent = `✨ ${el.dataset.soon} is coming soon!`;
+      toast.hidden = false;
       clearTimeout(timer);
-      timer = setTimeout(() => { t.hidden = true; }, 2600);
+      timer = setTimeout(() => { toast.hidden = true; }, 2600);
     });
+  });
+
+  const menuBtn = document.getElementById('menu-btn');
+  const drawer = document.getElementById('mobile-drawer');
+  menuBtn.addEventListener('click', () => {
+    const open = !drawer.hidden;
+    drawer.hidden = open;
+    menuBtn.setAttribute('aria-expanded', String(!open));
   });
 </script>
 </body>
