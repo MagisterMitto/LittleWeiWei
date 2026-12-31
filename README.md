@@ -7,6 +7,7 @@ A cozy, ad-free hub of learning games and stories for little ones and families.
 - `littleweiwei-logo.jpg` — Official LittleWeiWei logo & favicon.
 - `littlewords/` — **Little Words 小小词语** (5-language toddler word game).
 - `littlewriting/` — **Little Writing 小小写字** (Chinese, ABC, 123 & shapes tracing game).
+- `littlemath/` — **Little Math 小小数学** (5 toddler math games for ages 2–5).
 - `_subpage-template.html` — Starter template for future apps (`littlemath/`, `story/`, etc.).
 - `Play LittleWeiWei.bat` — Double-click to preview the whole site locally at **http://localhost:3001**.
 
