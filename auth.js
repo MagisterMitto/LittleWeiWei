@@ -2,8 +2,8 @@
 // Paste your Supabase Project URL and Anon (publishable) Key from:
 // Supabase Dashboard -> Project Settings -> API
 (() => {
-  const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const SUPABASE_URL = 'https://knpeskfczecvpxwtzumc.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_N4M9g37hoML9J21waxsLoA_Gz8UfhDZ';
 
   let client = null;
   function getClient() {
