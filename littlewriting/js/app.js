@@ -715,3 +715,74 @@ renderItemStrip();
 renderCrayons();
 board.setColor(state.colorHex);
 loadCurrentItem();
+
+// Shared LittleWeiWei login check (pops up if not logged in yet)
+(() => {
+  let user = '', skipped = false;
+  try { user = localStorage.getItem('lww-user') || ''; skipped = sessionStorage.getItem('lww-skip-login') === '1'; } catch {}
+  if (user || skipped) return;
+  const modal = document.getElementById('authModal');
+  const stepHome = document.getElementById('authStepHome');
+  const stepForm = document.getElementById('authStepForm');
+  if (!modal) return;
+  let lang = 'zh', mode = 'login';
+  const COPY = {
+    zh: {
+      title: '欢迎来到 LittleWeiWei!', sub: '换手机、重装游戏，进度都不会不见。',
+      login: '我有账号 · 登录', h1: '已经绑定过 email 的，用 email + 密码登录',
+      reg: '创建新账号', h2: '第一次用：输入 email，收验证码',
+      skip: '先玩，之后再绑定', note: '登入只用来保存进度，不会寄广告。',
+      back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
+      pass: '密码', submitLogin: '登录', submitReg: '发送验证码 / 创建'
+    },
+    en: {
+      title: 'Welcome to LittleWeiWei!', sub: 'Keep your progress across phones & devices.',
+      login: 'I have an account · Sign in', h1: 'Already linked an email? Sign in with email + password',
+      reg: 'Create New Account', h2: 'First time: enter email to get a verification code',
+      skip: 'Play first, link later', note: 'Email is only used to save progress. No spam.',
+      back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
+      pass: 'Password', submitLogin: 'Sign in', submitReg: 'Send Code / Create'
+    }
+  };
+  const sync = () => {
+    const c = COPY[lang];
+    const zhB = document.getElementById('authZh'), enB = document.getElementById('authEn');
+    zhB.style.background = lang === 'zh' ? '#FF8C2B' : 'transparent';
+    zhB.style.color = lang === 'zh' ? '#fff' : '#4A3520';
+    enB.style.background = lang === 'en' ? '#FF8C2B' : 'transparent';
+    enB.style.color = lang === 'en' ? '#fff' : '#4A3520';
+    document.getElementById('authTitle').textContent = c.title;
+    document.getElementById('authSub').textContent = c.sub;
+    document.getElementById('authGoLogin').textContent = c.login;
+    document.getElementById('authH1').textContent = c.h1;
+    document.getElementById('authGoReg').textContent = c.reg;
+    document.getElementById('authH2').textContent = c.h2;
+    document.getElementById('authSkip').textContent = c.skip;
+    document.getElementById('authNote').textContent = c.note;
+    document.getElementById('authBack').textContent = c.back;
+    document.getElementById('authFormTitle').textContent = mode === 'login' ? c.fLogin : c.fReg;
+    document.getElementById('authPass').placeholder = c.pass;
+    const sub = document.getElementById('authSubmit');
+    sub.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
+    sub.style.background = mode === 'login'
+      ? 'linear-gradient(180deg,#52D068 0%,#2AA844 100%)'
+      : 'linear-gradient(180deg,#4DA6FF 0%,#2278E6 100%)';
+  };
+  const dismiss = () => { try { sessionStorage.setItem('lww-skip-login', '1'); } catch {} modal.classList.add('hidden'); };
+  document.getElementById('authClose').onclick = dismiss;
+  document.getElementById('authSkip').onclick = dismiss;
+  document.getElementById('authZh').onclick = () => { lang = 'zh'; sync(); };
+  document.getElementById('authEn').onclick = () => { lang = 'en'; sync(); };
+  document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); sync(); };
+  document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); sync(); };
+  document.getElementById('authBack').onclick = () => { stepForm.classList.add('hidden'); stepHome.classList.remove('hidden'); };
+  stepForm.onsubmit = (e) => {
+    e.preventDefault();
+    const email = document.getElementById('authEmail').value.trim();
+    if (!email) return;
+    try { localStorage.setItem('lww-user', email); } catch {}
+    modal.classList.add('hidden');
+  };
+  sync();
+  modal.classList.remove('hidden');
+})();

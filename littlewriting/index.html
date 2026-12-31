@@ -154,6 +154,36 @@
     </div>
   </div>
 
+  <!-- Login Modal (shown when not yet signed in) -->
+  <div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card" style="background:#FFF9EC;border:3.5px solid #4A3520;border-radius:26px;max-width:390px;text-align:center;padding:24px 20px 18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <button class="icon-btn" id="authClose" type="button" aria-label="Close" style="width:32px;height:32px;font-size:1rem;border-color:#4A3520">✕</button>
+        <div style="display:inline-flex;background:#fff;border:2px solid #4A3520;border-radius:999px;overflow:hidden">
+          <button type="button" id="authZh" style="border:0;background:#FF8C2B;color:#fff;padding:4px 12px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer">中文</button>
+          <button type="button" id="authEn" style="border:0;background:transparent;color:#4A3520;padding:4px 12px;font:inherit;font-weight:800;font-size:.85rem;cursor:pointer">English</button>
+        </div>
+      </div>
+      <div id="authStepHome">
+        <h3 id="authTitle" style="margin:0 0 6px;font-size:1.4rem;color:#3D2814">欢迎来到 LittleWeiWei!</h3>
+        <p id="authSub" style="margin:0 0 16px;font-size:.92rem;font-weight:700;color:#5C4632">换手机、重装游戏，进度都不会不见。</p>
+        <button id="authGoLogin" type="button" style="width:100%;padding:12px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#52D068 0%,#2AA844 100%);box-shadow:0 4px 0 #3D2814;cursor:pointer">我有账号 · 登录</button>
+        <p id="authH1" style="margin:6px 0 14px;font-size:.82rem;font-weight:700;color:#7A634E">已经绑定过 email 的，用 email + 密码登录</p>
+        <button id="authGoReg" type="button" style="width:100%;padding:12px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#4DA6FF 0%,#2278E6 100%);box-shadow:0 4px 0 #3D2814;cursor:pointer">创建新账号</button>
+        <p id="authH2" style="margin:6px 0 14px;font-size:.82rem;font-weight:700;color:#7A634E">第一次用：输入 email，收验证码</p>
+        <button id="authSkip" type="button" style="background:none;border:0;font:inherit;font-weight:800;font-size:.92rem;color:#5C4632;text-decoration:underline;cursor:pointer">先玩，之后再绑定</button>
+        <p id="authNote" style="margin:10px 0 0;font-size:.76rem;font-weight:600;color:#8C7762">登入只用来保存进度，不会寄广告。</p>
+      </div>
+      <form id="authStepForm" class="hidden" style="display:flex;flex-direction:column;gap:10px;text-align:left">
+        <button id="authBack" type="button" style="align-self:flex-start;background:none;border:0;font:inherit;font-weight:800;color:#2E90D9;padding:0;cursor:pointer">← 返回</button>
+        <h3 id="authFormTitle" style="margin:0 0 4px;text-align:center;color:#3D2814">登录</h3>
+        <input id="authEmail" type="email" placeholder="Email" required style="width:100%;padding:10px 14px;border-radius:14px;border:2.5px solid #4A3520;background:#fff;font:inherit;font-size:1rem">
+        <input id="authPass" type="password" placeholder="密码" required style="width:100%;padding:10px 14px;border-radius:14px;border:2.5px solid #4A3520;background:#fff;font:inherit;font-size:1rem">
+        <button id="authSubmit" type="submit" style="width:100%;padding:12px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#52D068 0%,#2AA844 100%);box-shadow:0 4px 0 #3D2814;cursor:pointer">登录</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-card">
