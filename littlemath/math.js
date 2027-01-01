@@ -427,7 +427,7 @@ function draw() {
   } else if (game === 2) {
     prompt(tr('How many are hiding?', '藏了几个？'));
     if (n === 0) speakClipOrTts('q_mystery', tr('How many are hiding?', '盒子里藏了几个？'));
-    board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack><b>' + (d.total - d.key) + '</b>' + gridItems(d.total - d.key, d.item) + '</div><strong>+</strong>' + gift;
+    board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack><b>' + (d.total - d.key) + '</b><div class=stack-box>' + gridItems(d.total - d.key, d.item) + '</div></div><strong>+</strong>' + gift;
     msg.textContent = tr(d.total + ' ' + fruitPlural()[d.item] + ' in all', '一共有 ' + d.total + ' ' + fruitPlural()[d.item]);
     buttons(d.options, String, String, guess);
   } else if (game === 3) {
@@ -576,7 +576,7 @@ function guess(i, b) {
       $('beam').lastChild.innerHTML = $('beam').firstChild.innerHTML;
     }
   } else if (game === 2) {
-    board.lastChild.outerHTML = '<div class="stack pop"><b>' + i + '</b>' + gridItems(i, data.item) + '</div>';
+    board.lastChild.outerHTML = '<div class="stack pop"><b>' + i + '</b><div class=stack-box>' + gridItems(i, data.item) + '</div></div>';
   }
   win();
 }

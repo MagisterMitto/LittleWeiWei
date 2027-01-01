@@ -129,9 +129,11 @@ footer button:first-child,#choices .next{background:#ffda63;width:auto;aspect-ra
 #board .big{width:min(35vw,167px)}
 #board strong{font-size:clamp(32px,7vw,60px);font-weight:950}
 .assist{outline:5px solid #f79a2f;outline-offset:4px}
-#board .stack{max-width:44%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
-#board .stack svg,#board .stack .lm-ico{width:min(10vw,58px);height:auto}
-#board .stack b{width:100%;font-size:clamp(28px,6vw,48px);font-weight:950;color:#1479ba;margin-bottom:2px}
+#board .stack{position:relative;max-width:44%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.stack-box{background:#fffbea;border:3px solid #274662;border-radius:20px;padding:8px 10px;box-shadow:0 4px #274662;display:flex;align-items:center;justify-content:center}
+#board .stack b{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:clamp(26px,5.5vw,42px);font-weight:950;color:#1479ba;line-height:1;white-space:nowrap}
+#board:has(.stack) {padding-top:38px}
+#board .stack b{font-size:clamp(24px,5.5vw,36px)}
 #board .total{background:#fffbea;border:3px solid #274662;border-radius:20px;padding:8px 16px;min-width:1.6em;box-shadow:0 4px #274662}
 #choices button:disabled{opacity:1}
 .long .car{min-width:0;flex:1;margin-bottom:2%}
@@ -196,7 +198,8 @@ footer button:first-child,#choices .next{background:#ffda63;width:auto;aspect-ra
 }
 @media(max-width:520px){
   #board .box{width:24%}
-  #board .stack{max-width:38%}
+  #board .stack{max-width:42%}
+  .stack-box{padding:6px 8px}
   #board strong{font-size:clamp(28px,8vw,40px)}
   #board .stack b{font-size:clamp(26px,7.5vw,38px)}
   .pet{min-height:92px;padding:6px 3px}
