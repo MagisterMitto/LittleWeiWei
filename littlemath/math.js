@@ -492,33 +492,43 @@ function draw() {
       el.onpointerdown = e => {
         if (busy || drag) return;
         e.preventDefault();
-        el.setPointerCapture(e.pointerId);
         const clone = el.cloneNode(true);
-        clone.classList.add('fly'); clone.style.width = '76px'; clone.style.height = '76px'; clone.style.visibility = 'hidden';
+        clone.classList.add('fly');
+        clone.style.cssText = 'position:fixed;width:78px;height:78px;pointer-events:none;z-index:50;left:' + (e.clientX - 39) + 'px;top:' + (e.clientY - 39) + 'px';
         document.body.append(clone);
-        drag = { el: clone, x: e.clientX, y: e.clientY, b: el };
-      };
-      el.onpointermove = e => {
-        if (drag?.b !== el) return;
-        Object.assign(drag.el.style, { visibility: 'visible', left: e.clientX - 38 + 'px', top: e.clientY - 38 + 'px' });
-        Array.from(board.children).forEach(p => {
-          const r = p.getBoundingClientRect();
-          p.classList.toggle('drop-hot', e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10);
-        });
-      };
-      el.onpointercancel = () => {
-        Array.from(board.children).forEach(p => p.classList.remove('drop-hot'));
-        drag?.el.remove(); drag = null;
-      };
-      el.onpointerup = e => {
-        if (drag?.b !== el) return;
-        let hit = -1;
-        Array.from(board.children).forEach((p, idx) => {
-          const r = p.getBoundingClientRect();
-          if (e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10) hit = idx;
-        });
-        el.onpointercancel();
-        if (hit >= 0) giveTo(hit, trayIdx);
+        drag = { el: clone, x: e.clientX, y: e.clientY, b: el, trayIdx };
+        const onMove = ev => {
+          if (!drag) return;
+          drag.el.style.left = (ev.clientX - 39) + 'px';
+          drag.el.style.top = (ev.clientY - 39) + 'px';
+          Array.from(board.children).forEach(p => {
+            const r = p.getBoundingClientRect();
+            p.classList.toggle('drop-hot', ev.clientX >= r.left - 12 && ev.clientX <= r.right + 12 && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 12);
+          });
+        };
+        const cleanup = () => {
+          document.removeEventListener('pointermove', onMove);
+          document.removeEventListener('pointerup', onUp);
+          document.removeEventListener('pointercancel', onCancel);
+          Array.from(board.children).forEach(p => p.classList.remove('drop-hot'));
+          drag?.el.remove();
+          drag = null;
+        };
+        const onCancel = () => cleanup();
+        const onUp = ev => {
+          if (!drag) return;
+          const idxDrop = drag.trayIdx;
+          let hit = -1;
+          Array.from(board.children).forEach((p, idx) => {
+            const r = p.getBoundingClientRect();
+            if (ev.clientX >= r.left - 12 && ev.clientX <= r.right + 12 && ev.clientY >= r.top - 12 && ev.clientY <= r.bottom + 12) hit = idx;
+          });
+          cleanup();
+          if (hit >= 0) giveTo(hit, idxDrop);
+        };
+        document.addEventListener('pointermove', onMove);
+        document.addEventListener('pointerup', onUp);
+        document.addEventListener('pointercancel', onCancel);
       };
     });
   } else {
