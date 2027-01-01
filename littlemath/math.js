@@ -247,6 +247,7 @@ const fruitPlural = () => tr(['apples', 'bananas', 'strawberries', 'oranges', 'b
 
 function setup() {
   const isHome = game < 0;
+  document.body.classList.toggle('in-game', !isHome);
   if (!isHome) menu.innerHTML = '';
   main.hidden = foot.hidden = $('home').hidden = $('stars').hidden = isHome;
   menu.hidden = !isHome;
@@ -260,7 +261,9 @@ function setup() {
     mBtn.setAttribute('aria-pressed', String(musicOn));
     mBtn.setAttribute('aria-label', musicOn ? tr('Music off', '关闭音乐') : tr('Music on', '打开音乐'));
   }
-  $('home').setAttribute('aria-label', tr('Home', '首页'));
+  $('home').setAttribute('aria-label', tr('Games', '选游戏'));
+  const hl = $('home-lbl');
+  if (hl) hl.textContent = tr('Games', '选游戏');
   $('top-title').textContent = isHome ? 'Little Maths' : names()[game];
   renderTotalStars();
   syncMusic();
