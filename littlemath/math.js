@@ -22,7 +22,9 @@ const gridItems = (x, itemIdx) => {
   return '<div class="item-grid" style="--cols:' + cols + '">' + repeat(x, icon(itemIdx)) + '</div>';
 };
 
-let zh = false, on = true, musicOn = true, n = 0, busy = false, roundWon = false, seq, ctx, timers = [], drag, offset = 0;
+let zh = false, on = true, musicOn = true, voiceMode = 'cute', n = 0, busy = false, roundWon = false, seq, ctx, timers = [], drag, offset = 0;
+let CLIPS = null, curVoiceAudio = null, voiceTok = 0;
+fetch('audio/clips.json').then(r => r.ok ? r.json() : null).then(d => { CLIPS = d; }).catch(() => {});
 
 const tr = (a, b) => zh ? b : a;
 const later = (fn, t) => timers.push(setTimeout(fn, t));
@@ -142,6 +144,36 @@ function syncMusic() {
   else MUSIC.stop();
 }
 
+function stopVoice() {
+  voiceTok++;
+  try { if (curVoiceAudio) { curVoiceAudio.pause(); curVoiceAudio = null; } } catch {}
+  try { window.speechSynthesis?.cancel(); } catch {}
+  MUSIC.duck(false);
+}
+
+function speakClipOrTts(clipKey, fallbackText) {
+  if (!on) return;
+  stopVoice();
+  const tok = voiceTok;
+  const langKey = zh ? 'zh' : 'en';
+  const src = voiceMode === 'cute' && CLIPS && CLIPS[langKey] && CLIPS[langKey][clipKey];
+  if (src) {
+    try {
+      const a = new Audio(src);
+      curVoiceAudio = a;
+      MUSIC.duck(true);
+      a.onended = a.onerror = () => {
+        if (tok === voiceTok) { curVoiceAudio = null; MUSIC.duck(false); }
+      };
+      a.play().catch(() => {
+        if (tok === voiceTok) { MUSIC.duck(false); speech(fallbackText); }
+      });
+      return;
+    } catch {}
+  }
+  speech(fallbackText);
+}
+
 function speech(t) {
   if (!on || !window.speechSynthesis) return;
   speechSynthesis.cancel();
@@ -157,7 +189,7 @@ function speech(t) {
 function clear() {
   timers.forEach(clearTimeout);
   timers = [];
-  window.speechSynthesis?.cancel();
+  stopVoice();
   document.querySelectorAll('.fly').forEach(e => e.remove());
   drag = null;
   busy = false;
@@ -176,6 +208,7 @@ try {
     zh = !!prefs.zh;
     on = prefs.on !== false;
     musicOn = prefs.musicOn !== false;
+    voiceMode = prefs.voiceMode === 'normal' ? 'normal' : 'cute';
   } else {
     const oldDiff = localStorage.getItem('lm-diff');
     if (oldDiff === 'medium') level = 1;
@@ -189,7 +222,7 @@ try {
 
 function save() {
   try {
-    localStorage.setItem('littlemath.v1', JSON.stringify({ level, zh, on, musicOn }));
+    localStorage.setItem('littlemath.v1', JSON.stringify({ level, zh, on, musicOn, voiceMode }));
     localStorage.setItem('lm-diff', ['easy', 'medium', 'hard'][level] || 'easy');
     localStorage.setItem('lm-lang', zh ? 'zh' : 'en');
     localStorage.setItem('lm-mute', on ? '0' : '1');
@@ -228,7 +261,7 @@ function setup() {
     mBtn.setAttribute('aria-label', musicOn ? tr('Music off', '关闭音乐') : tr('Music on', '打开音乐'));
   }
   $('home').setAttribute('aria-label', tr('Home', '首页'));
-  $('top-title').textContent = isHome ? 'Little Math' : names()[game];
+  $('top-title').textContent = isHome ? 'Little Maths' : names()[game];
   renderTotalStars();
   syncMusic();
 }
@@ -237,8 +270,7 @@ function home() {
   clear();
   game = -1;
   setup();
-  menu.innerHTML = '<div id="brand"><img id="logo" src="icon.png" alt=""><h1>Little Math<span>小小数学</span></h1></div><div id="levels">' + levels().map((v, i) => '<button aria-pressed="' + (i === level) + '" class="' + (i === level ? 'picked' : '') + '">' + v + '</button>').join('') + '</div><div id="tiles">' + names().map((v, i) => '<button class="tile"><div class="art" style="--bg:' + ['#a6e4ff', '#a7ecd3', '#ffdf80', '#ffcbb6', '#d4c6ff'][i] + '">' + pictures[i] + '</div>' + v + '</button>').join('') + '</div>';
-  Array.from($('levels').children).forEach((b, i) => b.onclick = () => { level = i; save(); tone(430 + i * 85); home(); });
+  menu.innerHTML = '<div id="tiles">' + names().map((v, i) => '<button class="tile"><div class="art" style="--bg:' + ['#a6e4ff', '#a7ecd3', '#ffdf80', '#ffcbb6', '#d4c6ff'][i] + '">' + pictures[i] + '</div>' + v + '</button>').join('') + '</div>';
   Array.from($('tiles').children).forEach((b, i) => b.onclick = () => { game = i; offset = Math.floor(Math.random() * 4); start(); });
 }
 
@@ -351,6 +383,7 @@ function draw() {
   if (n === 4) {
     prompt(tr('Four stars!', '拿到四颗星啦！')); board.innerHTML = imgTag(PETS[offset % PETS.length], '', '180px');
     msg.textContent = tr('Great teamwork!', '合作愉快！');
+    speakClipOrTts('win_stars', tr('Yay! You got four stars!', '太厉害了！拿到四颗星啦！'));
     choices.innerHTML = '<button class=next>' + tr('Play again', '再玩一次') + '</button><button class=next>' + tr('Games', '选游戏') + '</button>';
     choices.firstChild.onclick = () => { offset = (offset + 1) % 5; start(); };
     choices.lastChild.onclick = home;
@@ -359,6 +392,7 @@ function draw() {
   const d = data;
   if (game === 0) {
     prompt(tr('What comes next?', '下一个是什么？'));
+    if (n === 0) speakClipOrTts('q_pattern', tr('What comes next?', '下一个是什么？'));
     line.className = level ? 'in long' : 'in';
     line.innerHTML = locoImg + seq.slice(0, -1).map(i => '<div class=car>' + icon(i) + '</div>').join('') + '<div class=car id=hole>?</div>';
     msg.textContent = tr('Tap or drag to the train', '点一点，或把图案拖上火车');
@@ -366,17 +400,20 @@ function draw() {
     Array.from(choices.children).forEach((b, i) => dragFruit(b, d.options[i]));
   } else if (game === 1) {
     prompt(tr('How many more?', '还差几个？'));
+    if (n === 0) speakClipOrTts('q_balance', tr('How many more to balance?', '右边添几个才能平衡？'));
     const pile = x => gridItems(x, d.item) + '<div>' + x + '</div>';
     board.innerHTML = '<div id=pivot></div><div id=beam><div>' + pile(d.left) + '</div><div>' + pile(d.left - d.key) + '</div></div>';
     msg.textContent = tr('Add ' + fruitPlural()[d.item] + ' to balance the seesaw', '右边添几' + fruitPlural()[d.item] + '才能平衡？');
     buttons(d.options, String, String, guess);
   } else if (game === 2) {
     prompt(tr('How many are hiding?', '藏了几个？'));
+    if (n === 0) speakClipOrTts('q_mystery', tr('How many are hiding?', '盒子里藏了几个？'));
     board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack>' + gridItems(d.total - d.key, d.item) + '<b>' + (d.total - d.key) + '</b></div><strong>+</strong>' + gift;
     msg.textContent = tr(d.total + ' ' + fruitPlural()[d.item] + ' in all', '一共有 ' + d.total + ' ' + fruitPlural()[d.item]);
     buttons(d.options, String, String, guess);
   } else if (game === 3) {
     prompt(tr('Share equally', '大家一样多'));
+    if (n === 0 && step === 0) speakClipOrTts('q_share', tr('Share equally with friends!', '分给小动物，大家一样多！'));
     const petNames = { cat: tr('Cat', '猫'), bunny: tr('Bunny', '兔子'), bear: tr('Bear', '小熊'), panda: tr('Panda', '熊猫') };
     const leftCount = d.pets * d.each - step;
     const giveTo = (i) => {
@@ -437,6 +474,8 @@ function draw() {
       add: tr('How many animals in all?', '一共有几只小动物？')
     };
     prompt(qMap[d.mode]);
+    const qClipMap = { legs: 'q_legs', ears: 'q_ears', wings: 'q_wings', add: 'q_animals' };
+    speakClipOrTts(qClipMap[d.mode], qMap[d.mode]);
     const renderGrp = g => {
       const name = tr(g.a.en, g.a.zh);
       return '<div class="animal-grp"><div class="animal-pics">' + repeat(g.count, animalImg(g.a.id)) + '</div><div class="animal-lbl">' + g.count + ' × ' + name + '</div><div class="animal-dots" data-hint></div></div>';
@@ -490,7 +529,8 @@ function hint() {
   if (busy || n === 4) return;
   if (!game) { replay(); return; }
   const t = tr(['', 'Count up from the smaller number', 'Count from the visible ones to the total', 'Give one to the friend with the fewest', 'Count the dots on each animal!'], ['', '从小的数往上数', '从看得见的数到总数', '先给最少的小动物', '数一数每只动物的小脚印！'])[game];
-  msg.textContent = t; speech(t);
+  const hClip = ['', 'h_balance', 'h_mystery', 'h_share', 'h_animal'][game];
+  msg.textContent = t; speakClipOrTts(hClip, t);
   if (game === 4) {
     Array.from(board.querySelectorAll('.animal-grp')).forEach((el, idx) => {
       const g = data.groups[idx];
@@ -528,7 +568,7 @@ function win() {
   }
   playCorrectSfx();
   msg.textContent = tr(['All aboard!', 'Perfect balance!', 'You found them!', 'Everyone has the same!', 'Super counter!'], ['出发啦！', '平衡啦！', '找到了！', '大家一样多！', '数得真准！'])[game];
-  speech(msg.textContent);
+  speakClipOrTts('win_' + game, msg.textContent);
   for (let j = 0; j < 22; j++) {
     const p = document.createElement('span');
     p.className = 'fly'; p.setAttribute('aria-hidden', 'true'); p.textContent = '★';
@@ -550,6 +590,27 @@ $('lang').onclick = () => { if (!busy) { zh = !zh; save(); game < 0 ? home() : d
 $('sound').onclick = () => { on = !on; save(); setup(); window.speechSynthesis?.cancel(); tone(620); };
 if ($('music-toggle')) $('music-toggle').onclick = () => { musicOn = !musicOn; save(); setup(); };
 
+const settingsModal = $('settings-modal');
+if ($('settings-btn') && settingsModal) {
+  const syncVoiceBtns = () => {
+    document.querySelectorAll('.voice-opt').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.voice === voiceMode));
+    });
+    const tEl = $('settings-title'), vEl = $('voice-sec-lbl');
+    if (tEl) tEl.textContent = tr('⚙️ Settings', '⚙️ 设置');
+    if (vEl) vEl.textContent = tr('VOICE', '语音声音');
+  };
+  $('settings-btn').onclick = () => { syncVoiceBtns(); settingsModal.hidden = false; };
+  $('settings-close').onclick = () => { settingsModal.hidden = true; };
+  document.querySelectorAll('.voice-opt').forEach(b => {
+    b.onclick = () => {
+      voiceMode = b.dataset.voice;
+      save();
+      syncVoiceBtns();
+      speakClipOrTts('win_0', tr('Great job!', '真棒！'));
+    };
+  });
+}
 const starModal = $('star-modal');
 if ($('star-pill') && starModal) {
   $('star-pill').onclick = () => {

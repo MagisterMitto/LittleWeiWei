@@ -1,0 +1,42 @@
+{
+  "zh": {
+    "q_pattern": "audio/zh_q_pattern.mp3",
+    "q_balance": "audio/zh_q_balance.mp3",
+    "q_mystery": "audio/zh_q_mystery.mp3",
+    "q_share": "audio/zh_q_share.mp3",
+    "q_legs": "audio/zh_q_legs.mp3",
+    "q_ears": "audio/zh_q_ears.mp3",
+    "q_wings": "audio/zh_q_wings.mp3",
+    "q_animals": "audio/zh_q_animals.mp3",
+    "win_0": "audio/zh_win_0.mp3",
+    "win_1": "audio/zh_win_1.mp3",
+    "win_2": "audio/zh_win_2.mp3",
+    "win_3": "audio/zh_win_3.mp3",
+    "win_4": "audio/zh_win_4.mp3",
+    "win_stars": "audio/zh_win_stars.mp3",
+    "h_balance": "audio/zh_h_balance.mp3",
+    "h_mystery": "audio/zh_h_mystery.mp3",
+    "h_share": "audio/zh_h_share.mp3",
+    "h_animal": "audio/zh_h_animal.mp3"
+  },
+  "en": {
+    "q_pattern": "audio/en_q_pattern.mp3",
+    "q_balance": "audio/en_q_balance.mp3",
+    "q_mystery": "audio/en_q_mystery.mp3",
+    "q_share": "audio/en_q_share.mp3",
+    "q_legs": "audio/en_q_legs.mp3",
+    "q_ears": "audio/en_q_ears.mp3",
+    "q_wings": "audio/en_q_wings.mp3",
+    "q_animals": "audio/en_q_animals.mp3",
+    "win_0": "audio/en_win_0.mp3",
+    "win_1": "audio/en_win_1.mp3",
+    "win_2": "audio/en_win_2.mp3",
+    "win_3": "audio/en_win_3.mp3",
+    "win_4": "audio/en_win_4.mp3",
+    "win_stars": "audio/en_win_stars.mp3",
+    "h_balance": "audio/en_h_balance.mp3",
+    "h_mystery": "audio/en_h_mystery.mp3",
+    "h_share": "audio/en_h_share.mp3",
+    "h_animal": "audio/en_h_animal.mp3"
+  }
+}

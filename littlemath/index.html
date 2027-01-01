@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Little Math">
+<meta name="apple-mobile-web-app-title" content="Little Maths">
 <meta name="theme-color" content="#fff8e6">
-<title>Little Math · 小小数学</title>
+<title>Little Maths · 小小数学</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,8 +21,8 @@
     <div class="lww-nav-left">
       <a class="lww-pill home-lww" href="../" title="Home">🏠 <span>Home</span></a>
       <button class="lww-pill" id="home" hidden aria-label="Games">←</button>
-      <img class="lww-logo" src="icon.png" alt="Little Math">
-      <b id="top-title">Little Math</b>
+      <img class="lww-logo" src="icon.png" alt="Little Maths">
+      <b id="top-title">Little Maths</b>
     </div>
     <div class="lww-nav-right">
       <button class="lww-pill" id="auth-status-btn" type="button" title="Account status"><span id="auth-status-ico">👤</span> <span id="auth-status-lbl">Sign in</span></button>
@@ -30,6 +30,7 @@
       <button class="lww-pill" id="music-toggle" type="button" aria-pressed="true" title="Music">🎵</button>
       <button class="lww-pill" id="lang" type="button">中文</button>
       <button class="lww-pill" id="sound" type="button" aria-label="Sound">🔊</button>
+      <button class="lww-pill" id="settings-btn" type="button" aria-label="Settings" title="Settings">⚙️</button>
     </div>
   </div>
 </header>
@@ -152,6 +153,25 @@
   </div>
 </div>
 
+<!-- Settings Modal (follows Little Words Voice setting) -->
+<div class="auth-modal" id="settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="auth-card" style="max-width:350px">
+    <div class="auth-top">
+      <h3 id="settings-title" style="margin:0;font-size:1.25rem">⚙️ Settings</h3>
+      <button class="auth-close" id="settings-close" type="button" aria-label="Close">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;text-align:left;margin-top:8px">
+      <div>
+        <div id="voice-sec-lbl" style="font-size:.82rem;font-weight:800;color:#5C4632;margin-bottom:6px">VOICE</div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="lww-pill voice-opt" data-voice="cute" style="flex:1;padding:8px 10px">🐣 Cartoon</button>
+          <button type="button" class="lww-pill voice-opt" data-voice="normal" style="flex:1;padding:8px 10px">🙂 Device</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Reset Stars Modal (like Little Words) -->
 <div class="auth-modal" id="star-modal" hidden role="dialog" aria-modal="true" aria-labelledby="star-modal-title">
   <div class="auth-card" style="max-width:340px">
@@ -230,7 +250,7 @@
   };
   const COPY = {
     zh: {
-      title: '请先登录 LittleWeiWei!', sub: '登录后即可开始玩 Little Math 小小数学。',
+      title: '请先登录 LittleWeiWei!', sub: '登录后即可开始玩 Little Maths 小小数学。',
       google: '用 Gmail 直接登录',
       login: '我有账号 · 登录', h1: '已经绑定过 email 的，用 email + 密码登录',
       reg: '创建新账号', h2: '第一次用：输入 email 和密码注册',
@@ -242,7 +262,7 @@
       checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
     },
     en: {
-      title: 'Sign in to LittleWeiWei!', sub: 'Please sign in to play Little Math.',
+      title: 'Sign in to LittleWeiWei!', sub: 'Please sign in to play Little Maths.',
       google: 'Continue with Gmail',
       login: 'I have an account · Sign in', h1: 'Already have an account? Sign in with email + password',
       reg: 'Create New Account', h2: 'First time: enter email & password to register',

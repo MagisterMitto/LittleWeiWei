@@ -31,6 +31,7 @@ button:active{transform:translateY(4px);box-shadow:none}
 .lww-pill.home-lww{background:#FFF2C7}
 .lww-pill.stars{background:#ffdb5e;cursor:pointer}
 .lww-pill.muted{opacity:.55;background:#f2ead8}
+.voice-opt[aria-pressed="true"]{background:#233e58;color:#fff}
 .pill-ava{width:20px;height:20px;border-radius:50%;object-fit:cover;display:inline-block;vertical-align:middle}
 #stars{color:#ffa921;letter-spacing:3px;font-size:22px;display:inline-block;margin-left:8px;vertical-align:middle}
 .stage-top{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 10px}
@@ -153,7 +154,7 @@ footer button:first-child,#choices .next{background:#ffda63;width:auto;aspect-ra
 @media(max-width:660px){
   .home-lww span,#auth-status-lbl,.lww-topbar b{display:none}
   .lww-pill{padding:4px 8px;font-size:13px}
-  .home-lww,#auth-status-btn,#music-toggle,#sound{width:32px;height:32px;padding:0;justify-content:center}
+  .home-lww,#auth-status-btn,#music-toggle,#sound,#settings-btn{width:30px;height:30px;padding:0;justify-content:center}
   .lww-logo{width:32px;height:32px}
   #tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .tile{flex:none;border-radius:19px;font-size:15px;padding-bottom:9px}
