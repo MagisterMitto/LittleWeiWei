@@ -18,8 +18,9 @@ const icon = i => '<img class="lm-ico" src="img/' + ITEMS[i] + '.png" alt="" dra
 const imgTag = (name, cls = '', w = '') => '<img class="' + cls + '" src="img/' + name + '.png" alt="" draggable="false"' + (w ? ' style="width:' + w + '"' : '') + '>';
 const animalImg = (id) => '<img src="img/animals/' + id + '.png" alt="" draggable="false">';
 const gridItems = (x, itemIdx) => {
-  const cols = x <= 3 ? x : Math.ceil(x / 2);
-  return '<div class="item-grid" style="--cols:' + cols + '">' + repeat(x, icon(itemIdx)) + '</div>';
+  if (x <= 3) return '<div class="item-grid"><div class="item-row">' + repeat(x, icon(itemIdx)) + '</div></div>';
+  const top = Math.ceil(x / 2), bot = x - top;
+  return '<div class="item-grid"><div class="item-row">' + repeat(top, icon(itemIdx)) + '</div><div class="item-row">' + repeat(bot, icon(itemIdx)) + '</div></div>';
 };
 
 let zh = false, on = true, musicOn = true, voiceMode = 'cute', n = 0, busy = false, roundWon = false, seq, ctx, timers = [], drag, offset = 0;
@@ -293,8 +294,17 @@ function round() {
     seq = Array.from({ length: count + 1 }, (_, i) => (+pattern[i % pattern.length] + n + offset) % ITEMS.length);
     data = { key: seq.at(-1), options: shuffle([...new Set(seq)]) };
   } else if (game === 1) {
-    const left = [2, 4, 7][level] + r % [2, 3, 4][level], key = 1 + (n + offset) % Math.min(left, 2 + 2 * level);
-    data = { left, key, item: (n + offset) % ITEMS.length, options: picks(key) };
+    if (level === 2) {
+      const bigIdx = (n + offset) % 2 === 0 ? 3 : 0; // orange (3) or apple (0) = 2 strawberries (2)
+      const leftBig = 2 + (n % 2); // 2 or 3 big fruits (weight = 4 or 6 strawberries)
+      const totalSmall = leftBig * 2;
+      const haveSmall = 1 + ((n + offset) % 3); // 1, 2, or 3 strawberries
+      const key = totalSmall - haveSmall;
+      data = { equiv: true, bigItem: bigIdx, smallItem: 2, left: leftBig, have: haveSmall, totalSmall, key, item: 2, options: picks(key) };
+    } else {
+      const left = [2, 4][level] + r % [2, 3][level], key = 1 + (n + offset) % Math.min(left, 2 + 2 * level);
+      data = { equiv: false, left, key, item: (n + offset) % ITEMS.length, options: picks(key) };
+    }
   } else if (game === 2) {
     const total = [3, 5, 7][level] + n, key = 1 + r % Math.min(total - 1, 2 + level);
     data = { total, key, item: (n + offset + 2) % ITEMS.length, options: shuffle([key, ...shuffle(Array.from({ length: total - 1 }, (_, i) => i + 1).filter(x => x !== key)).slice(0, level + 1)]) };
@@ -404,14 +414,20 @@ function draw() {
   } else if (game === 1) {
     prompt(tr('How many more?', '还差几个？'));
     if (n === 0) speakClipOrTts('q_balance', tr('How many more to balance?', '右边添几个才能平衡？'));
-    const pile = x => gridItems(x, d.item) + '<div>' + x + '</div>';
-    board.innerHTML = '<div id=pivot></div><div id=beam><div>' + pile(d.left) + '</div><div>' + pile(d.left - d.key) + '</div></div>';
-    msg.textContent = tr('Add ' + fruitPlural()[d.item] + ' to balance the seesaw', '右边添几' + fruitPlural()[d.item] + '才能平衡？');
+    const pile = (x, it) => '<div class="item-num">' + x + '</div>' + gridItems(x, it);
+    if (d.equiv) {
+      const eqHtml = '<div class="eq-badge">1 ' + icon(d.bigItem) + ' = 2 ' + icon(d.smallItem) + '</div>';
+      board.innerHTML = eqHtml + '<div id=pivot></div><div id=beam><div>' + pile(d.left, d.bigItem) + '</div><div>' + pile(d.have, d.smallItem) + '</div></div>';
+      msg.textContent = tr('Add strawberries to balance the seesaw', '右边添几颗草莓才能平衡？');
+    } else {
+      board.innerHTML = '<div id=pivot></div><div id=beam><div>' + pile(d.left, d.item) + '</div><div>' + pile(d.left - d.key, d.item) + '</div></div>';
+      msg.textContent = tr('Add ' + fruitPlural()[d.item] + ' to balance the seesaw', '右边添几' + fruitPlural()[d.item] + '才能平衡？');
+    }
     buttons(d.options, String, String, guess);
   } else if (game === 2) {
     prompt(tr('How many are hiding?', '藏了几个？'));
     if (n === 0) speakClipOrTts('q_mystery', tr('How many are hiding?', '盒子里藏了几个？'));
-    board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack>' + gridItems(d.total - d.key, d.item) + '<b>' + (d.total - d.key) + '</b></div><strong>+</strong>' + gift;
+    board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack><b>' + (d.total - d.key) + '</b>' + gridItems(d.total - d.key, d.item) + '</div><strong>+</strong>' + gift;
     msg.textContent = tr(d.total + ' ' + fruitPlural()[d.item] + ' in all', '一共有 ' + d.total + ' ' + fruitPlural()[d.item]);
     buttons(d.options, String, String, guess);
   } else if (game === 3) {
@@ -553,9 +569,14 @@ function guess(i, b) {
   if (game === 0) {
     const h = $('hole'); h.removeAttribute('id'); h.innerHTML = icon(i); h.classList.add('up');
   } else if (game === 1) {
-    $('beam').classList.add('flat'); $('beam').lastChild.innerHTML = $('beam').firstChild.innerHTML;
+    $('beam').classList.add('flat');
+    if (data.equiv) {
+      $('beam').lastChild.innerHTML = '<div class="item-num">' + data.totalSmall + '</div>' + gridItems(data.totalSmall, data.smallItem);
+    } else {
+      $('beam').lastChild.innerHTML = $('beam').firstChild.innerHTML;
+    }
   } else if (game === 2) {
-    board.lastChild.outerHTML = '<div class="stack pop">' + gridItems(i, data.item) + '<b>' + i + '</b></div>';
+    board.lastChild.outerHTML = '<div class="stack pop"><b>' + i + '</b>' + gridItems(i, data.item) + '</div>';
   }
   win();
 }
