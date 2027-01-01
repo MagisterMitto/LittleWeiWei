@@ -1,484 +1,98 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Math 小小数学</title>
-<link rel="icon" type="image/jpeg" href="../littleweiwei-logo.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
-<style>
-  :root {
-    --bg: #FFF9E6;
-    --bg-dot: #F7E8B5;
-    --accent: #FFE066;
-    --accent-deep: #F5B800;
-    --ink: #2C3E50;
-    --card: #FFFFFF;
-    --leaf: #3BB273;
-    --sky: #4EA8DE;
-    --coral: #FF7B54;
-    --berry: #9B5DE5;
-    --shadow: 0 6px 0 rgba(44, 62, 80, .14), 0 12px 24px rgba(44, 62, 80, .08);
-    --f: "Baloo 2", "Noto Sans SC", system-ui, -apple-system, sans-serif;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: var(--f); overflow-x: clip; }
-  body {
-    background-image: radial-gradient(var(--bg-dot) 1.6px, transparent 1.7px);
-    background-size: 22px 22px;
-    display: flex; flex-direction: column;
-    padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
-  }
-  [hidden] { display: none !important; }
-  button { font: inherit; color: inherit; cursor: pointer; }
-
-  /* ---- Top Bar ---- */
-  .topbar {
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(255, 249, 230, .96);
-    backdrop-filter: blur(8px);
-    border-bottom: 3px solid var(--ink);
-    padding: max(8px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 8px max(14px, env(safe-area-inset-left, 0px));
-  }
-  .topbar-in {
-    max-width: 920px; margin: 0 auto;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  }
-  .nav-group { display: flex; align-items: center; gap: 8px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--card); border: 3px solid var(--ink); border-radius: 999px;
-    padding: 5px 12px; font-weight: 800; font-size: .95rem; text-decoration: none;
-    box-shadow: 0 3px 0 var(--ink); transition: transform .1s;
-  }
-  .pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-  .pill.home-lww { background: #FFF2C7; }
-  .pill.stars { background: var(--accent); cursor: default; }
-  .pill.stars.pop { animation: pop .45s ease; }
-  .pill.on { background: var(--ink); color: #fff; }
-  .app-title { font-weight: 800; font-size: clamp(1.1rem, 3.6vw, 1.4rem); margin: 0; display: flex; align-items: center; }
-  .title-logo { display: none; }
-  @media (max-width: 680px) {
-    .topbar-in { flex-wrap: nowrap; gap: 4px; }
-    .nav-group { gap: 4px; flex-wrap: nowrap; }
-    .home-lww span, #auth-status-lbl, .title-txt { display: none; }
-    .title-logo {
-      display: inline-grid; place-items: center;
-      width: 32px; height: 32px; border-radius: 10px;
-      background: #FFE066; border: 2.5px solid var(--ink);
-      font-size: 1.15rem; box-shadow: 0 2px 0 var(--ink);
-    }
-    .pill { padding: 4px 8px; font-size: .82rem; white-space: nowrap; }
-    .home-lww, #auth-status-btn { width: 32px; height: 32px; padding: 0; justify-content: center; }
-  }
-
-  /* ---- Main Container ---- */
-  .wrap {
-    flex: 1; width: 100%; max-width: 920px; margin: 0 auto;
-    padding: 16px max(14px, env(safe-area-inset-left, 0px)) 24px max(14px, env(safe-area-inset-right, 0px));
-    display: flex; flex-direction: column; gap: 16px;
-  }
-
-  /* ---- Home Screen ---- */
-  .diff-bar {
-    background: var(--card); border: 3px solid var(--ink); border-radius: 24px;
-    padding: 12px 16px; box-shadow: var(--shadow);
-    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
-  }
-  .diff-btn {
-    border: 3px solid var(--ink); background: #FFFDF7; border-radius: 999px;
-    padding: 8px 18px; font-weight: 800; font-size: 1rem;
-    box-shadow: 0 3px 0 var(--ink); transition: transform .1s, background .15s;
-  }
-  .diff-btn[aria-pressed="true"] { background: var(--accent); transform: translateY(-1px); }
-  .diff-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-
-  .games-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;
-  }
-  @media (max-width: 520px) { .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-
-  .game-card {
-    background: var(--card); border: 3px solid var(--ink); border-radius: 26px;
-    padding: 20px 14px; box-shadow: var(--shadow);
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
-    transition: transform .14s;
-  }
-  .game-card:hover { transform: translateY(-3px); }
-  .game-card:active { transform: translateY(1px); }
-  .game-ico {
-    width: 92px; height: 92px; border-radius: 26px; border: 3px solid var(--ink);
-    display: grid; place-items: center; padding: 10px;
-  }
-  .game-ico svg { width: 100%; height: 100%; display: block; }
-  .g1 { background: #FFD6E0; }
-  .g2 { background: #D8F3E5; }
-  .g3 { background: #E3D7FF; }
-  .g4 { background: #FFE5B4; }
-  .g5 { background: #D9ECFB; }
-  .game-card h2 { margin: 0; font-size: clamp(1.1rem, 3.2vw, 1.35rem); font-weight: 800; line-height: 1.2; }
-  .game-card .sub { font-size: .88rem; font-weight: 700; color: #54667A; }
-
-  /* ---- Game Stage ---- */
-  .stage-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  }
-  .progress-dots { display: flex; gap: 8px; align-items: center; }
-  .pdot {
-    width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ink);
-    background: #fff; transition: background .2s, transform .2s;
-  }
-  .pdot.done { background: var(--leaf); transform: scale(1.1); }
-  .pdot.cur { background: var(--accent); transform: scale(1.15); }
-
-  .prompt-banner {
-    background: var(--card); border: 3px solid var(--ink); border-radius: 22px;
-    padding: 12px 18px; box-shadow: 0 4px 0 var(--ink);
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    font-size: clamp(1.15rem, 3.6vw, 1.5rem); font-weight: 800; text-align: center;
-  }
-  .speak-mini {
-    background: var(--accent); border: 2.5px solid var(--ink); border-radius: 50%;
-    width: 38px; height: 38px; display: grid; place-items: center; font-size: 1.15rem; flex-shrink: 0;
-  }
-
-  .board {
-    background: var(--card); border: 3px solid var(--ink); border-radius: 28px;
-    padding: clamp(16px, 3vw, 28px); box-shadow: var(--shadow);
-    display: flex; flex-direction: column; align-items: center; gap: 20px; min-height: 290px;
-    justify-content: center; position: relative; overflow: hidden;
-  }
-
-  /* Subitizing dots + number badge */
-  .num-visual { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
-  .dots-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 96px; }
-  .vdot { width: 14px; height: 14px; border-radius: 50%; background: var(--coral); border: 2px solid var(--ink); }
-  .nbadge {
-    font-size: 1.35rem; font-weight: 800; background: var(--accent);
-    border: 2.5px solid var(--ink); border-radius: 12px; padding: 0 10px; line-height: 1.35;
-  }
-
-  /* Choices row */
-  .choices { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-  .choice-btn {
-    min-width: 92px; min-height: 86px; padding: 12px 18px;
-    background: #FFFDF7; border: 3px solid var(--ink); border-radius: 22px;
-    box-shadow: 0 5px 0 var(--ink); display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 4px;
-    font-size: 2.4rem; font-weight: 800; transition: transform .12s, background .15s;
-    touch-action: none;
-  }
-  .choice-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
-  .choice-btn.right { background: #D8F3E5; border-color: var(--leaf); box-shadow: 0 5px 0 var(--leaf); animation: pop .45s ease; }
-  .choice-btn.wrong { animation: wobble .42s ease; background: #FFF0EE; }
-  .choice-btn.sz-lg { font-size: 3rem; }
-  .choice-btn.sz-sm { font-size: 1.65rem; }
-
-  /* ---- 1. Pattern Train ---- */
-  .train-track {
-    width: 100%; display: flex; align-items: flex-end; justify-content: center;
-    gap: 6px; flex-wrap: wrap; padding: 12px 4px 16px;
-    border-bottom: 5px dashed #C7B99B;
-    transition: transform .8s cubic-bezier(.4, 0, .2, 1), opacity .7s;
-  }
-  .train-track.go { transform: translateX(120%); opacity: 0; }
-  .loco { width: 64px; height: 58px; flex-shrink: 0; }
-  .loco svg { width: 100%; height: 100%; display: block; }
-  .car {
-    width: clamp(56px, 13vw, 76px); height: clamp(58px, 13vw, 76px);
-    background: #FFF3C4; border: 3px solid var(--ink); border-radius: 16px;
-    display: grid; place-items: center; font-size: clamp(1.9rem, 5vw, 2.6rem);
-    position: relative; box-shadow: 0 4px 0 var(--ink);
-  }
-  .car::after {
-    content: ""; position: absolute; bottom: -10px; left: 10px; right: 10px; height: 8px;
-    background: radial-gradient(circle, var(--ink) 4px, transparent 4.5px) left/18px 8px repeat-x;
-  }
-  .car.slot { background: #EBF5FF; border-style: dashed; animation: pulseSlot 1.4s infinite; }
-  .car.slot.filled { border-style: solid; background: #D8F3E5; animation: pop .4s ease; }
-  .car.sz-lg { font-size: clamp(2.5rem, 6.5vw, 3.3rem); }
-  .car.sz-sm { font-size: clamp(1.35rem, 3.6vw, 1.8rem); }
-
-  /* ---- 2. Balance Seesaw ---- */
-  .seesaw-stage { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 12px; }
-  .beam-wrap {
-    width: 100%; display: flex; align-items: flex-end; justify-content: space-between;
-    border-bottom: 10px solid var(--ink); border-radius: 6px; padding: 0 10px 6px;
-    transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), border-color .3s;
-    transform-origin: center bottom;
-  }
-  .beam-wrap.balanced { border-bottom-color: var(--leaf); filter: drop-shadow(0 0 10px rgba(59, 178, 115, .4)); }
-  .tray {
-    width: 44%; min-height: 76px; background: #FFFDF7; border: 3px solid var(--ink); border-radius: 18px;
-    padding: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px;
-    font-size: 2rem; transition: background .2s, border-color .2s;
-  }
-  .tray.right-tray { border-style: dashed; background: #F4FAFF; cursor: pointer; }
-  .beam-wrap.balanced .tray { background: #EAF8EF; border-color: var(--leaf); border-style: solid; }
-  .fulcrum {
-    width: 0; height: 0; border-left: 24px solid transparent; border-right: 24px solid transparent;
-    border-bottom: 34px solid var(--coral); margin-top: -4px;
-  }
-  .tray-item { display: inline-block; animation: pop .25s ease; }
-  .tray-item.big { font-size: 2.6rem; }
-
-  /* ---- 3. Peekaboo Box ---- */
-  .meadow {
-    width: 100%; max-width: 500px; min-height: 150px; background: #E9F9EC;
-    border: 3px solid var(--ink); border-radius: 24px; padding: 16px;
-    display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
-    position: relative;
-  }
-  .critter-slot {
-    width: 64px; height: 64px; display: grid; place-items: center; position: relative;
-    font-size: 2.7rem; animation: hop 1.2s ease-in-out infinite;
-  }
-  .hide-box {
-    position: absolute; inset: -6px; background: #FFD23F; border: 3px solid var(--ink);
-    border-radius: 16px; display: grid; place-items: center; font-size: 2rem;
-    box-shadow: 0 5px 0 var(--ink); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), opacity .35s;
-  }
-  .hide-box.off { transform: translateY(-42px) scale(.6); opacity: 0; pointer-events: none; }
-
-  /* ---- 4. Fair Sharing ---- */
-  .animals-row { display: flex; gap: 14px; justify-content: center; width: 100%; flex-wrap: wrap; }
-  .animal-slot {
-    flex: 1; min-width: 120px; max-width: 185px; background: #FFFDF7;
-    border: 3px solid var(--ink); border-radius: 22px; padding: 12px 8px;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    cursor: pointer; transition: transform .15s, background .2s, border-color .2s;
-  }
-  .animal-slot.happy { background: #EAF8EF; border-color: var(--leaf); }
-  .animal-slot.waiting .animal-face { transform: rotate(-10deg); }
-  .animal-face { font-size: 2.7rem; transition: transform .25s; }
-  .plate {
-    width: 100%; min-height: 52px; background: #fff; border: 2.5px dashed #C7B99B;
-    border-radius: 16px; padding: 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
-    font-size: 1.65rem;
-  }
-  .basket {
-    background: #FFE5B4; border: 3px solid var(--ink); border-radius: 20px;
-    padding: 10px 18px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; min-height: 60px;
-  }
-  .treat { font-size: 2rem; cursor: grab; touch-action: none; transition: transform .12s; }
-  .treat.sel { transform: scale(1.22); filter: drop-shadow(0 0 6px var(--accent-deep)); }
-
-  /* ---- 5. Sorting Baskets ---- */
-  .sort-item-stage {
-    width: 120px; height: 120px; background: #FFFDF7; border: 3px solid var(--ink);
-    border-radius: 28px; display: grid; place-items: center; font-size: 3.6rem;
-    box-shadow: var(--shadow); touch-action: none; cursor: grab;
-  }
-  .sort-item-stage.sz-lg { font-size: 4.5rem; }
-  .sort-item-stage.sz-sm { font-size: 2.2rem; }
-  .sort-item-stage.wrong { animation: wobble .4s ease; }
-  .baskets-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 520px; }
-  .basket-bin {
-    background: #FFFDF7; border: 3.5px solid var(--ink); border-radius: 24px;
-    padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
-    box-shadow: 0 5px 0 var(--ink); transition: transform .15s, background .15s;
-  }
-  .basket-bin:active { transform: translateY(3px); }
-  .basket-bin.right { background: #D8F3E5; border-color: var(--leaf); animation: pop .4s ease; }
-  .basket-bin.wrong { animation: wobble .4s ease; background: #FFF0EE; }
-  .basket-bin .bico { font-size: 2.4rem; }
-  .basket-bin .blbl { font-size: 1.05rem; font-weight: 800; text-align: center; }
-
-  /* ---- Drag Ghost ---- */
-  .drag-ghost {
-    position: fixed; z-index: 60; pointer-events: none; font-size: 3rem;
-    transform: translate(-50%, -50%) scale(1.15); filter: drop-shadow(0 6px 12px rgba(0,0,0,.2));
-  }
-
-  /* ---- Celebration Modal ---- */
-  .modal {
-    position: fixed; inset: 0; z-index: 50; background: rgba(44, 62, 80, .48);
-    display: grid; place-items: center; padding: 18px;
-  }
-  .modal-card {
-    background: var(--card); border: 4px solid var(--ink); border-radius: 30px;
-    padding: 28px 24px; max-width: 400px; width: 100%; text-align: center;
-    box-shadow: 0 12px 0 var(--ink); display: flex; flex-direction: column; align-items: center; gap: 12px;
-    animation: pop .4s ease;
-  }
-  .modal-card h2 { margin: 0; font-size: 1.8rem; }
-  .confetti {
-    position: fixed; top: -20px; z-index: 55; pointer-events: none; font-size: 1.6rem;
-    animation: fall 2.4s linear forwards;
-  }
-
-  @keyframes pop { 50% { transform: scale(1.16); } }
-  @keyframes wobble { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px) rotate(-3deg)} 50%{transform:translateX(9px) rotate(3deg)} 75%{transform:translateX(-5px)} }
-  @keyframes pulseSlot { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
-  @keyframes hop { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
-  @keyframes fall { to { transform: translateY(105vh) rotate(360deg); opacity: .2; } }
-
-  /* ---- Login Modal ---- */
-  .auth-modal { position: fixed; inset: 0; z-index: 60; background: rgba(44, 62, 80, .52); display: grid; place-items: center; padding: 16px; }
-  .auth-card { background: #FFF9EC; border: 3.5px solid #4A3520; border-radius: 26px; padding: 24px 20px 18px; max-width: 390px; width: 100%; margin: 0 auto; text-align: center; box-shadow: 0 14px 34px rgba(0, 0, 0, .24); }
-  .pill-ava { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: inline-block; vertical-align: middle; }
-  @media (max-width: 520px) { .home-lww span { display: none; } .pill { padding: 4px 9px; font-size: .88rem; } }
-  .auth-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .auth-lang { display: inline-flex; background: #fff; border: 2px solid #4A3520; border-radius: 999px; overflow: hidden; }
-  .auth-lang button { border: 0; background: transparent; padding: 4px 12px; font: inherit; font-weight: 800; font-size: .85rem; color: #4A3520; }
-  .auth-lang button.on { background: #FF8C2B; color: #fff; }
-  .auth-close { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #4A3520; background: #fff; color: #4A3520; font-weight: 800; display: grid; place-items: center; }
-  .auth-card h3 { margin: 0 0 6px; font-size: 1.4rem; font-weight: 800; color: #3D2814; }
-  .auth-sub { margin: 0 0 16px; font-size: .92rem; font-weight: 700; color: #5C4632; }
-  .auth-big { width: 100%; padding: 12px 16px; border-radius: 999px; border: 3px solid #3D2814; font: inherit; font-weight: 800; font-size: 1.1rem; color: #fff; box-shadow: 0 4px 0 #3D2814; text-shadow: 0 1px 2px rgba(0, 0, 0, .28); }
-  .auth-big.green { background: linear-gradient(180deg, #52D068 0%, #2AA844 100%); }
-  .auth-big.blue { background: linear-gradient(180deg, #4DA6FF 0%, #2278E6 100%); }
-  .auth-big.google { background: #fff; color: #2C3E50; text-shadow: none; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
-  .auth-hint { margin: 6px 0 14px; font-size: .82rem; font-weight: 700; color: #7A634E; }
-  .auth-skip { background: none; border: 0; font: inherit; font-weight: 800; font-size: .92rem; color: #5C4632; text-decoration: underline; text-underline-offset: 4px; }
-  .auth-note { margin: 10px 0 0; font-size: .76rem; font-weight: 600; color: #8C7762; }
-  .auth-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-  .auth-input { width: 100%; padding: 10px 14px; border-radius: 14px; border: 2.5px solid #4A3520; background: #fff; font: inherit; font-size: 1rem; font-weight: 600; color: var(--ink); }
-  .auth-back { align-self: flex-start; background: none; border: 0; font: inherit; font-weight: 800; color: #2E90D9; padding: 0; }
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Little Math">
+<meta name="theme-color" content="#fff8e6">
+<title>Little Math · 小小数学</title>
+<link rel="icon" type="image/png" href="kitten.png">
+<link rel="apple-touch-icon" href="kitten.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="nav-group">
-      <a class="pill home-lww" href="../" title="LittleWeiWei">🏠 <span>LittleWeiWei</span></a>
-      <button class="pill" id="back-home" hidden>⬅ <span data-t="home">Home</span></button>
-      <h1 class="app-title" id="top-title"><span class="title-logo" aria-hidden="true">🧮</span><span class="title-txt">Little Math 小小数学</span></h1>
+<header class="lww-topbar">
+  <div class="lww-topbar-in">
+    <div class="lww-nav-left">
+      <a class="lww-pill home-lww" href="../" title="Back to LittleWeiWei">🏠 <span>LittleWeiWei</span></a>
+      <button class="lww-pill" id="home" hidden aria-label="Home">←</button>
+      <img class="lww-logo" src="kitten.png" alt="Little Math">
+      <b id="top-title">Little Math</b>
     </div>
-    <div class="nav-group">
-      <button class="pill" id="auth-status-btn" type="button" title="Account status"><span id="auth-status-ico">👤</span> <span id="auth-status-lbl">Sign in</span></button>
-      <span class="pill stars" id="star-pill">⭐ <span id="star-count">0</span></span>
-      <button class="pill" id="num-toggle" aria-pressed="true" title="Show numbers">123</button>
-      <button class="pill" id="lang-toggle">中文</button>
-      <button class="pill" id="mute-toggle" aria-label="Sound">🔊</button>
+    <div class="lww-nav-right">
+      <button class="lww-pill" id="auth-status-btn" type="button" title="Account status"><span id="auth-status-ico">👤</span> <span id="auth-status-lbl">Sign in</span></button>
+      <span class="lww-pill stars" id="star-pill" title="Total stars earned">⭐ <span id="star-count">0</span></span>
+      <button class="lww-pill" id="music-toggle" type="button" aria-pressed="true" title="Music">🎵</button>
+      <button class="lww-pill" id="lang" type="button">中文</button>
+      <button class="lww-pill" id="sound" type="button" aria-label="Sound">🔊</button>
     </div>
   </div>
 </header>
 
-<main class="wrap">
-  <!-- HOME -->
-  <section id="home-view">
-    <div class="diff-bar" style="margin-bottom:16px">
-      <span style="font-weight:800" data-t="age">Age / Level:</span>
-      <button class="diff-btn" data-diff="easy" aria-pressed="true" data-t="easy">🐣 2–3 yrs</button>
-      <button class="diff-btn" data-diff="medium" aria-pressed="false" data-t="medium">🐰 3–4 yrs</button>
-      <button class="diff-btn" data-diff="hard" aria-pressed="false" data-t="hard">🦁 4–5 yrs</button>
-    </div>
+<div id="menu"></div>
 
-    <div class="games-grid">
-      <button class="game-card" data-game="train">
-        <div class="game-ico g1" aria-hidden="true">
-          <svg viewBox="0 0 80 80">
-            <rect x="8" y="34" width="38" height="24" rx="7" fill="#FF6B6B" stroke="#2C3E50" stroke-width="3.5"/>
-            <rect x="30" y="20" width="22" height="38" rx="6" fill="#FFD93D" stroke="#2C3E50" stroke-width="3.5"/>
-            <rect x="13" y="22" width="10" height="12" rx="3" fill="#4EA8DE" stroke="#2C3E50" stroke-width="3"/>
-            <rect x="35" y="26" width="12" height="12" rx="3" fill="#D9ECFB" stroke="#2C3E50" stroke-width="2.5"/>
-            <rect x="54" y="36" width="20" height="22" rx="6" fill="#6BCB77" stroke="#2C3E50" stroke-width="3.5"/>
-            <text x="64" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">?</text>
-            <circle cx="20" cy="61" r="6.5" fill="#2C3E50"/><circle cx="20" cy="61" r="2.5" fill="#FFE066"/>
-            <circle cx="42" cy="61" r="6.5" fill="#2C3E50"/><circle cx="42" cy="61" r="2.5" fill="#FFE066"/>
-            <circle cx="64" cy="61" r="6" fill="#2C3E50"/><circle cx="64" cy="61" r="2.2" fill="#FFE066"/>
-          </svg>
-        </div>
-        <h2 data-t="g1">找规律小火车</h2>
-        <span class="sub" data-t="g1s">Pattern Train</span>
-      </button>
-      <button class="game-card" data-game="seesaw">
-        <div class="game-ico g2" aria-hidden="true">
-          <svg viewBox="0 0 80 80">
-            <polygon points="40,46 28,68 52,68" fill="#FF7B54" stroke="#2C3E50" stroke-width="3.5" stroke-linejoin="round"/>
-            <g transform="rotate(-10 40 44)">
-              <rect x="10" y="40" width="60" height="7" rx="3.5" fill="#2C3E50"/>
-              <rect x="12" y="24" width="20" height="16" rx="5" fill="#fff" stroke="#2C3E50" stroke-width="3"/>
-              <circle cx="22" cy="32" r="5" fill="#FF6B6B"/>
-              <rect x="48" y="24" width="20" height="16" rx="5" fill="#fff" stroke="#2C3E50" stroke-width="3"/>
-              <circle cx="58" cy="32" r="5" fill="#FFD93D"/>
-            </g>
-          </svg>
-        </div>
-        <h2 data-t="g2">天平跷跷板</h2>
-        <span class="sub" data-t="g2s">Balance Seesaw</span>
-      </button>
-      <button class="game-card" data-game="peekaboo">
-        <div class="game-ico g3" aria-hidden="true">
-          <svg viewBox="0 0 80 80">
-            <ellipse cx="32" cy="22" rx="6" ry="13" transform="rotate(-12 32 22)" fill="#fff" stroke="#2C3E50" stroke-width="3"/>
-            <ellipse cx="48" cy="22" rx="6" ry="13" transform="rotate(12 48 22)" fill="#fff" stroke="#2C3E50" stroke-width="3"/>
-            <rect x="16" y="34" width="48" height="34" rx="8" fill="#FFD93D" stroke="#2C3E50" stroke-width="3.5"/>
-            <rect x="13" y="28" width="54" height="12" rx="5" fill="#FF8C2B" stroke="#2C3E50" stroke-width="3.5"/>
-            <rect x="35" y="28" width="10" height="40" fill="#FF5C8D" stroke="#2C3E50" stroke-width="3"/>
-            <text x="40" y="57" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">?</text>
-          </svg>
-        </div>
-        <h2 data-t="g3">神秘礼盒捉迷藏</h2>
-        <span class="sub" data-t="g3s">Peekaboo Box</span>
-      </button>
-      <button class="game-card" data-game="share">
-        <div class="game-ico g4" aria-hidden="true">
-          <svg viewBox="0 0 80 80">
-            <circle cx="24" cy="22" r="7" fill="#C68B59" stroke="#2C3E50" stroke-width="3"/>
-            <circle cx="56" cy="22" r="7" fill="#C68B59" stroke="#2C3E50" stroke-width="3"/>
-            <circle cx="40" cy="34" r="19" fill="#DDA15E" stroke="#2C3E50" stroke-width="3.5"/>
-            <ellipse cx="40" cy="38" rx="9" ry="7" fill="#FFF3C4"/>
-            <circle cx="33" cy="31" r="2.5" fill="#2C3E50"/><circle cx="47" cy="31" r="2.5" fill="#2C3E50"/>
-            <circle cx="40" cy="36" r="2.5" fill="#2C3E50"/>
-            <ellipse cx="24" cy="62" rx="14" ry="8" fill="#fff" stroke="#2C3E50" stroke-width="3"/>
-            <circle cx="24" cy="61" r="5" fill="#E09F3E" stroke="#2C3E50" stroke-width="2"/>
-            <ellipse cx="56" cy="62" rx="14" ry="8" fill="#fff" stroke="#2C3E50" stroke-width="3"/>
-            <circle cx="56" cy="61" r="5" fill="#E09F3E" stroke="#2C3E50" stroke-width="2"/>
-          </svg>
-        </div>
-        <h2 data-t="g4">小动物公平分果果</h2>
-        <span class="sub" data-t="g4s">Fair Sharing</span>
-      </button>
-      <button class="game-card" data-game="sort">
-        <div class="game-ico g5" aria-hidden="true">
-          <svg viewBox="0 0 80 80">
-            <circle cx="28" cy="28" r="10" fill="#FF6B6B" stroke="#2C3E50" stroke-width="3"/>
-            <circle cx="50" cy="26" r="10" fill="#4EA8DE" stroke="#2C3E50" stroke-width="3"/>
-            <path d="M16 40 H64 L58 66 C57 69 54 70 51 70 H29 C26 70 23 69 22 66 Z" fill="#F4A261" stroke="#2C3E50" stroke-width="3.5" stroke-linejoin="round"/>
-            <rect x="13" y="34" width="54" height="9" rx="4.5" fill="#E76F51" stroke="#2C3E50" stroke-width="3"/>
-            <line x1="28" y1="48" x2="30" y2="63" stroke="#2C3E50" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="40" y1="48" x2="40" y2="63" stroke="#2C3E50" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="52" y1="48" x2="50" y2="63" stroke="#2C3E50" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h2 data-t="g5">分类收纳篮</h2>
-        <span class="sub" data-t="g5s">Sorting Baskets</span>
-      </button>
+<main hidden>
+  <section>
+    <svg class="sky" viewBox="0 0 1000 400" preserveAspectRatio="none">
+      <circle cx="875" cy="89" r="48" fill="#ffcf54"/>
+      <g fill="#fff" class="cloud">
+        <path id="cloud" d="M40 107q-30-34 13-40q18-59 65-19q35-9 40 25q50 11 21 34Z"/>
+        <use href="#cloud" x="688" y="63"/>
+      </g>
+      <path fill="#96d9b1" d="M0 220Q140 120 316 255Q490 140 700 270Q940 130 1000 210V400H0"/>
+      <path fill="#79c688" d="M0 304Q170 183 460 295Q740 159 1000 315V400H0"/>
+      <path fill="#bedf75" d="M0 268Q430 403 1000 265V400H0"/>
+      <g id="tree">
+        <path stroke="#8c6040" stroke-width="13" d="M45 307v-91"/>
+        <path fill="#3ca583" d="M45 151Q60 148 87 231Q95 271 45 270Q-5 269 5 232Q25 151 45 151"/>
+      </g>
+      <use href="#tree" x="903" y="12"/>
+      <use href="#tree" x="838" y="38"/>
+    </svg>
+    <div class="stage-top">
+      <small id="stop"></small>
+      <span id="stars"></span>
     </div>
+    <h1 id="title" style="position:relative"></h1>
+    <div id="board"></div>
+    <div id="line"></div>
+    <div class="track"></div>
   </section>
-
-  <!-- GAME STAGE -->
-  <section id="game-view" hidden>
-    <div class="stage-head" style="margin-bottom:12px">
-      <div class="progress-dots" id="progress-dots"></div>
-      <span style="font-weight:800;font-size:.95rem" id="round-label"></span>
-    </div>
-    <div class="prompt-banner" style="margin-bottom:14px">
-      <button class="speak-mini" id="speak-prompt" aria-label="Read aloud">🔊</button>
-      <span id="prompt-text"></span>
-    </div>
-    <div class="board" id="board"></div>
-  </section>
+  <div class="bottom">
+    <div id="msg" aria-live="polite"></div>
+    <div id="choices"></div>
+  </div>
 </main>
 
-<!-- CELEBRATION MODAL -->
-<div class="modal" id="win-modal" hidden>
-  <div class="modal-card">
-    <div style="font-size:4rem">🎉⭐🎉</div>
-    <h2 id="win-title">太棒了！</h2>
-    <p id="win-sub" style="margin:0;font-weight:700;color:#54667A"></p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
-      <button class="pill" id="win-home" style="background:#FFF2C7" data-t="home">Home</button>
-      <button class="pill" id="win-again" style="background:var(--accent)" data-t="again">Play Again</button>
-    </div>
-  </div>
-</div>
+<footer hidden>
+  <button id="hint" type="button"></button>
+  <button id="reset" type="button"></button>
+</footer>
 
-<!-- LOGIN MODAL (shown when not yet signed in) -->
+<template id="loco">
+  <svg id="engine" viewBox="0 0 160 155" stroke="#273e54" stroke-width="4" stroke-linejoin="round">
+    <g fill="white" stroke="none" opacity=".9"><circle cx="33" cy="16" r="11"/><circle cx="14" cy="-7" r="16"/></g>
+    <path fill="#228ccc" d="M26 85V50h22v35M75 111V20h69v97"/>
+    <rect x="17" y="40" width="40" height="15" rx="7" fill="#ff745c"/>
+    <rect x="65" y="8" width="89" height="17" rx="8" fill="#ff745c"/>
+    <g id="cat">
+      <path fill="#ffb444" d="M82 62L84 32L100 43Q110 39 119 43L136 32L138 62Q139 85 110 85T82 62Z"/>
+      <path d="M96 57v4m27-4v4m-19 4q6 10 12 0" stroke-linecap="round" fill="none"/>
+      <path stroke="#fc8461" stroke-width="6" d="M89 67h8m24 0h8"/>
+    </g>
+    <rect x="12" y="79" width="131" height="46" rx="13" fill="#fa6457"/>
+    <path fill="#ffdb61" d="M15 111h133v17H6Z"/>
+    <circle cx="39" cy="133" r="18" fill="#436481"/>
+    <circle cx="108" cy="127" r="25" fill="#436481"/>
+    <path stroke="#ffe58b" stroke-width="10" stroke-linecap="round" d="M39 133l69-6"/>
+    <path fill="#ffdf67" d="M108 84l5 9 11 2-8 7 2 10-10-5-10 5 2-10-8-7 11-2Z"/>
+  </svg>
+</template>
+
+<!-- Required Login Modal for Little Math -->
 <div class="auth-modal" id="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-title">
   <div class="auth-card">
     <div class="auth-top">
@@ -489,8 +103,8 @@
       </div>
     </div>
     <div id="auth-step-home">
-      <h3 id="auth-title">欢迎来到 LittleWeiWei!</h3>
-      <p class="auth-sub" id="auth-sub">换手机、重装游戏，进度都不会不见。</p>
+      <h3 id="auth-title">请先登录 LittleWeiWei!</h3>
+      <p class="auth-sub" id="auth-sub">登录后即可开始玩 Little Math 小小数学。</p>
       <button class="auth-big google" id="auth-google" type="button">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path fill="#4285F4" d="M2 6.5V18a2 2 0 0 0 2 2h3v-7.5L2 8.7V6.5z"/>
@@ -504,12 +118,12 @@
       <button class="auth-big green" id="auth-go-login" type="button">我有账号 · 登录</button>
       <p class="auth-hint" id="auth-h1">已经绑定过 email 的，用 email + 密码登录</p>
       <button class="auth-big blue" id="auth-go-reg" type="button">创建新账号</button>
-      <p class="auth-hint" id="auth-h2">第一次用：输入 email，收验证码</p>
+      <p class="auth-hint" id="auth-h2">第一次用：输入 email 和密码注册</p>
       <button class="auth-skip" id="auth-skip" type="button">先玩，之后再绑定</button>
-      <a href="../" id="auth-home-link" style="display:inline-block;margin-top:6px;font-weight:800;font-size:.92rem;color:#2E90D9;text-decoration:underline">🏠 返回 LittleWeiWei</a>
       <p class="auth-note" id="auth-note">登入只用来保存进度，不会寄广告。</p>
+      <a id="auth-home-link" href="../" style="display:inline-block;margin-top:14px;font-weight:800;font-size:.92rem;color:#2E90D9;text-decoration:none">🏠 返回 LittleWeiWei</a>
     </div>
-    <form class="auth-form" id="auth-step-form" hidden>
+    <form id="auth-step-form" class="auth-form" hidden>
       <button class="auth-back" id="auth-back" type="button">← 返回</button>
       <h3 id="auth-form-title" style="text-align:center;margin-bottom:4px">登录</h3>
       <button class="auth-big google" id="auth-google-form" type="button" style="margin-bottom:4px">
@@ -529,710 +143,147 @@
       <p class="auth-note" id="auth-form-msg" style="text-align:center"></p>
       <div style="text-align:center;font-size:.86rem;font-weight:700;color:#5C4632;border-top:1px solid rgba(74,53,32,.14);padding-top:10px;margin-top:4px">
         <span id="auth-switch-txt">还没有账号？</span>
-        <button type="button" id="auth-switch-btn" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:#2E90D9;text-decoration:underline;cursor:pointer">免费创建新账号</button>
+        <button type="button" id="auth-switch-btn" style="background:none;border:0;box-shadow:none;padding:0;font:inherit;font-weight:800;color:#2E90D9;text-decoration:underline">免费创建新账号</button>
       </div>
     </form>
   </div>
 </div>
 
+<!-- Confirm Sign Out Modal -->
 <div class="auth-modal" id="logout-modal" hidden role="dialog" aria-modal="true" aria-labelledby="logout-title">
   <div class="auth-card" style="max-width:340px">
     <h3 id="logout-title" style="margin-bottom:6px">Sign Out? / 确定退出登录？</h3>
     <p class="auth-sub" id="logout-email" style="margin-bottom:16px"></p>
     <div style="display:flex;gap:10px;justify-content:center">
-      <button type="button" id="logout-cancel" class="pill" style="background:#EEE;padding:8px 20px">Cancel</button>
-      <button type="button" id="logout-confirm" class="pill" style="background:#E53935;color:#fff;padding:8px 20px">Sign Out</button>
+      <button type="button" id="logout-cancel" class="lww-pill" style="background:#EEE;padding:8px 20px">Cancel</button>
+      <button type="button" id="logout-confirm" class="lww-pill" style="background:#E53935;color:#fff;border-color:#B71C1C;padding:8px 20px">Sign Out</button>
     </div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../auth.js"></script>
+<script src="math.js"></script>
 <script>
-(() => {
-  const $ = (s) => document.querySelector(s);
-  const ROUNDS = 4;
-
-  const TXT = {
+(async () => {
+  const $ = id => document.getElementById(id);
+  const modal = $('auth-modal'), stepHome = $('auth-step-home'), stepForm = $('auth-step-form');
+  const statusBtn = $('auth-status-btn'), statusLbl = $('auth-status-lbl'), statusIco = $('auth-status-ico');
+  const logoutModal = $('logout-modal'), formMsg = $('auth-form-msg');
+  let lang = (localStorage.getItem('lm-lang') === 'en') ? 'en' : 'zh', mode = 'login', currentUser = null;
+  const resolveAva = (a) => a && a.startsWith('./') ? '../' + a.slice(2) : a;
+  const syncStatus = async () => {
+    currentUser = window.LWWAuth ? await window.LWWAuth.getUser() : null;
+    if (statusBtn && statusLbl) {
+      if (currentUser && currentUser.email) {
+        const prof = window.LWWAuth.getProfile(currentUser);
+        statusLbl.textContent = prof.name;
+        if (statusIco) statusIco.innerHTML = prof.avatar ? `<img class="pill-ava" src="${resolveAva(prof.avatar)}" alt="">` : '👤';
+        statusBtn.style.background = '#D8F3E5';
+        statusBtn.style.borderColor = '#3BB273';
+        statusBtn.title = `${prof.email} (Tap to sign out)`;
+      } else {
+        statusLbl.textContent = 'Sign in';
+        if (statusIco) statusIco.textContent = '👤';
+        statusBtn.style.background = '#FFFDF7';
+        statusBtn.style.borderColor = '';
+        statusBtn.title = 'Sign in required';
+      }
+    }
+    return currentUser;
+  };
+  await syncStatus();
+  if (statusBtn) {
+    statusBtn.onclick = () => {
+      if (currentUser) {
+        if (logoutModal) { $('logout-email').textContent = currentUser.email; logoutModal.hidden = false; }
+      } else {
+        stepHome.hidden = false; stepForm.hidden = true; formMsg.textContent = ''; sync(); modal.hidden = false;
+      }
+    };
+  }
+  if ($('logout-cancel')) $('logout-cancel').onclick = () => { logoutModal.hidden = true; };
+  if ($('logout-confirm')) $('logout-confirm').onclick = async () => {
+    logoutModal.hidden = true;
+    await window.LWWAuth.signOut();
+    await syncStatus();
+    stepHome.hidden = false; stepForm.hidden = true; formMsg.textContent = ''; sync(); modal.hidden = false;
+  };
+  const COPY = {
     zh: {
-      home: '返回首页', age: '选择难度：', easy: '🐣 2–3岁', medium: '🐰 3–4岁', hard: '🦁 4–5岁',
-      g1: '找规律小火车', g1s: '下一节车厢是什么？',
-      g2: '天平跷跷板', g2s: '让两边一样重吧！',
-      g3: '神秘礼盒捉迷藏', g3s: '盒子里藏了几只？',
-      g4: '小动物公平分果果', g4s: '每个小动物分一样多',
-      g5: '分类收纳篮', g5s: '把东西放进对的篮子',
-      again: '再玩一次', winTitle: '太棒了！你赢了星星！', winSub: '+1 颗小星星 ⭐',
-      pTrain: '哪一个放进问号车厢？', pSeesaw: '点一点右边盘子，让跷跷板变平！',
-      pSeesaw1: '放一样的小动物到右边吧！', pSeesawEq: '1个大🍉 = 2个小🍎，放几个🍎？',
-      pPeekWait: '数一数有几只小动物…', pPeekAsk: '盒子里藏了几只？',
-      pShare: '点击或拖动食物，让每个盘子一样多！', pSort: '拖一拖或点一点，放进对的篮子！',
-      yay: ['太棒了！', '真厉害！', '好聪明！']
+      title: '请先登录 LittleWeiWei!', sub: '登录后即可开始玩 Little Math 小小数学。',
+      google: '用 Gmail 直接登录',
+      login: '我有账号 · 登录', h1: '已经绑定过 email 的，用 email + 密码登录',
+      reg: '创建新账号', h2: '第一次用：输入 email 和密码注册',
+      note: '登入只用来保存进度，不会寄广告。',
+      back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
+      pass: '密码 (至少6位)', submitLogin: '登录', submitReg: '创建账号',
+      swToRegTxt: '还没有账号？', swToRegBtn: '免费创建新账号',
+      swToLogTxt: '已经有账号了？', swToLogBtn: '直接登录',
+      checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
     },
     en: {
-      home: 'Home', age: 'Level:', easy: '🐣 2–3 yrs', medium: '🐰 3–4 yrs', hard: '🦁 4–5 yrs',
-      g1: 'Pattern Train', g1s: 'What comes next?',
-      g2: 'Balance Seesaw', g2s: 'Make both sides equal!',
-      g3: 'Peekaboo Box', g3s: 'How many are hiding?',
-      g4: 'Fair Sharing', g4s: 'Share equally with friends',
-      g5: 'Sorting Baskets', g5s: 'Sort into the right basket',
-      again: 'Play Again', winTitle: 'Awesome Job!', winSub: '+1 Star Sticker ⭐',
-      pTrain: 'Which one goes in the ? carriage?', pSeesaw: 'Tap the right tray to balance the seesaw!',
-      pSeesaw1: 'Put the matching friend on the right!', pSeesawEq: '1 big 🍉 = 2 small 🍎. Balance it!',
-      pPeekWait: 'Count the friends…', pPeekAsk: 'How many are hiding in the box?',
-      pShare: 'Tap or drag treats so every plate is equal!', pSort: 'Tap or drag into the matching basket!',
-      yay: ['Great job!', 'Well done!', 'Super star!']
+      title: 'Sign in to LittleWeiWei!', sub: 'Please sign in to play Little Math.',
+      google: 'Continue with Gmail',
+      login: 'I have an account · Sign in', h1: 'Already have an account? Sign in with email + password',
+      reg: 'Create New Account', h2: 'First time: enter email & password to register',
+      note: 'Email is only used to save progress. No spam.',
+      back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
+      pass: 'Password (min 6 chars)', submitLogin: 'Sign in', submitReg: 'Create Account',
+      swToRegTxt: "Don't have an account yet?", swToRegBtn: 'Create free account',
+      swToLogTxt: 'Already have an account?', swToLogBtn: 'Sign in',
+      checkMail: 'Account created! Check your email inbox to confirm.'
     }
   };
-
-  const state = {
-    lang: localStorage.getItem('lm-lang') || 'zh',
-    diff: localStorage.getItem('lm-diff') || 'easy',
-    showNum: localStorage.getItem('lm-num') !== '0',
-    muted: localStorage.getItem('lm-mute') === '1',
-    stars: +(localStorage.getItem('lm-stars') || 0),
-    game: null, round: 0, locked: false
+  const sync = () => {
+    const c = COPY[lang];
+    $('auth-zh').classList.toggle('on', lang === 'zh');
+    $('auth-en').classList.toggle('on', lang === 'en');
+    $('auth-title').textContent = c.title; $('auth-sub').textContent = c.sub;
+    $('auth-google-lbl').textContent = c.google;
+    $('auth-google-form-lbl').textContent = c.google;
+    $('auth-go-login').textContent = c.login; $('auth-h1').textContent = c.h1;
+    $('auth-go-reg').textContent = c.reg; $('auth-h2').textContent = c.h2;
+    $('auth-note').textContent = c.note;
+    if ($('auth-home-link')) $('auth-home-link').textContent = lang === 'zh' ? '🏠 返回 LittleWeiWei' : '🏠 Back to LittleWeiWei';
+    $('auth-back').textContent = c.back;
+    $('auth-form-title').textContent = mode === 'login' ? c.fLogin : c.fReg;
+    $('auth-pass').placeholder = c.pass;
+    $('auth-switch-txt').textContent = mode === 'login' ? c.swToRegTxt : c.swToLogTxt;
+    $('auth-switch-btn').textContent = mode === 'login' ? c.swToRegBtn : c.swToLogBtn;
+    const sub = $('auth-submit');
+    sub.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
+    sub.className = 'auth-big ' + (mode === 'login' ? 'green' : 'blue');
   };
-
-  // ---- Audio (Web Audio API + SpeechSynthesis) ----
-  let ctx = null;
-  function ac() {
-    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
-    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
-    return ctx;
-  }
-  function playChime() {
-    if (state.muted) return;
-    const c = ac(); if (!c) return;
-    const now = c.currentTime;
-    [783.99, 1046.5, 1318.51].forEach((f, i) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.065);
-      g.gain.setValueAtTime(0.13, now + i * 0.065);
-      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.22);
-      o.connect(g).connect(c.destination); o.start(now + i * 0.065); o.stop(now + i * 0.065 + 0.24);
-    });
-  }
-  function playBoing() {
-    if (state.muted) return;
-    const c = ac(); if (!c) return;
-    const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(240, now);
-    o.frequency.exponentialRampToValueAtTime(340, now + 0.09);
-    o.frequency.exponentialRampToValueAtTime(200, now + 0.22);
-    g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.25);
-  }
-  function playWhistle() {
-    if (state.muted) return;
-    const c = ac(); if (!c) return;
-    const now = c.currentTime;
-    [587.33, 739.99].forEach((f, i) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.14);
-      g.gain.setValueAtTime(0.11, now + i * 0.14);
-      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.25);
-      o.connect(g).connect(c.destination); o.start(now + i * 0.14); o.stop(now + i * 0.14 + 0.27);
-    });
-  }
-  function speak(text) {
-    if (state.muted || !('speechSynthesis' in window) || !text) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = state.lang === 'zh' ? 'zh-TW' : 'en-US';
-      u.rate = 0.96; u.pitch = 1.15;
-      window.speechSynthesis.speak(u);
-    } catch {}
-  }
-
-  // ---- Helpers ----
-  const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
-  const maxQ = () => state.diff === 'easy' ? 3 : state.diff === 'medium' ? 4 : 5;
-  const numHTML = (n) => `
-    <div class="num-visual">
-      <div class="dots-row">${'<span class="vdot"></span>'.repeat(n)}</div>
-      ${state.showNum ? `<span class="nbadge">${n}</span>` : ''}
-    </div>`;
-
-  function syncUI() {
-    const t = TXT[state.lang];
-    document.querySelectorAll('[data-t]').forEach(el => {
-      const k = el.dataset.t; if (t[k]) el.textContent = t[k];
-    });
-    $('#lang-toggle').textContent = state.lang === 'zh' ? 'EN' : '中文';
-    $('#mute-toggle').textContent = state.muted ? '🔇' : '🔊';
-    $('#num-toggle').setAttribute('aria-pressed', String(state.showNum));
-    $('#star-count').textContent = state.stars;
-    document.querySelectorAll('.diff-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.diff === state.diff)));
-  }
-
-  function addStar() {
-    state.stars++;
-    localStorage.setItem('lm-stars', state.stars);
-    $('#star-count').textContent = state.stars;
-    const p = $('#star-pill'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
-  }
-
-  function confetti() {
-    const icons = ['⭐', '🎉', '✨', '🍎', '🎈'];
-    for (let i = 0; i < 20; i++) {
-      const d = document.createElement('div');
-      d.className = 'confetti'; d.textContent = icons[i % icons.length];
-      d.style.left = (Math.random() * 94 + 3) + 'vw';
-      d.style.animationDelay = (Math.random() * 0.5) + 's';
-      document.body.appendChild(d); setTimeout(() => d.remove(), 2900);
-    }
-  }
-
-  function renderDots() {
-    $('#progress-dots').innerHTML = Array.from({ length: ROUNDS }, (_, i) =>
-      `<span class="pdot ${i < state.round ? 'done' : i === state.round ? 'cur' : ''}"></span>`
-    ).join('');
-    $('#round-label').textContent = `${state.round + 1} / ${ROUNDS}`;
-  }
-
-  function nextRound() {
-    state.round++;
-    if (state.round >= ROUNDS) {
-      addStar();
-      confetti();
-      playChime();
-      const t = TXT[state.lang];
-      $('#win-title').textContent = t.winTitle;
-      $('#win-sub').textContent = t.winSub;
-      $('#win-modal').hidden = false;
-      speak(rand(t.yay));
-    } else {
-      loadRound();
-    }
-  }
-
-  function setPrompt(txt) {
-    $('#prompt-text').textContent = txt;
-    speak(txt);
-  }
-
-  // ---- Drag helper (single global listener, supports both tap and drag) ----
-  let activeDrag = null;
-  window.addEventListener('pointermove', (e) => {
-    if (!activeDrag || e.pointerId !== activeDrag.id) return;
-    if (!activeDrag.moved && Math.hypot(e.clientX - activeDrag.x, e.clientY - activeDrag.y) > 10) {
-      activeDrag.moved = true;
-      const g = document.createElement('div');
-      g.className = 'drag-ghost';
-      g.textContent = activeDrag.icon;
-      document.body.appendChild(g);
-      activeDrag.ghost = g;
-    }
-    if (activeDrag.ghost) {
-      activeDrag.ghost.style.left = e.clientX + 'px';
-      activeDrag.ghost.style.top = e.clientY + 'px';
-    }
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (!activeDrag || e.pointerId !== activeDrag.id) return;
-    const d = activeDrag; activeDrag = null;
-    if (d.ghost) d.ghost.remove();
-    if (!d.moved) return;
-    const hit = document.elementFromPoint(e.clientX, e.clientY);
-    const target = d.getDropTarget(hit);
-    if (target) d.onDrop(target, d.el);
-  });
-  window.addEventListener('pointercancel', (e) => {
-    if (!activeDrag || e.pointerId !== activeDrag.id) return;
-    if (activeDrag.ghost) activeDrag.ghost.remove();
-    activeDrag = null;
-  });
-  function makeDraggable(el, getDropTarget, onDrop) {
-    el.addEventListener('pointerdown', (e) => {
-      if (state.locked) return;
-      activeDrag = {
-        id: e.pointerId, el, icon: el.dataset.icon || el.textContent.trim(),
-        x: e.clientX, y: e.clientY, moved: false, ghost: null, getDropTarget, onDrop
-      };
-    });
-  }
-
-  // =========================================================
-  // 1. PATTERN TRAIN
-  // =========================================================
-  function loadTrain() {
-    const sets = [['🍎', '🍌', '🍇'], ['🐶', '🐱', '🐰'], ['⭐', '🌙', '🌈'], ['🚗', '🚌', '🚀']];
-    const s = rand(sets);
-    let seq = [], ans = null, opts = [];
-    if (state.diff === 'easy') {
-      seq = [s[0], s[1], s[0], s[1]]; ans = { v: s[0], sz: '' };
-      opts = shuffle([{ v: s[0], sz: '' }, { v: s[1], sz: '' }]);
-    } else if (state.diff === 'medium') {
-      const aab = Math.random() > 0.5;
-      seq = aab ? [s[0], s[0], s[1], s[0], s[0]] : [s[0], s[1], s[1], s[0], s[1]];
-      ans = { v: s[1], sz: '' };
-      opts = shuffle([{ v: s[0], sz: '' }, { v: s[1], sz: '' }, { v: s[2], sz: '' }]);
-    } else if (Math.random() > 0.45) {
-      seq = [s[0], s[1], s[2], s[0], s[1]]; ans = { v: s[2], sz: '' };
-      opts = shuffle([{ v: s[0], sz: '' }, { v: s[1], sz: '' }, { v: s[2], sz: '' }]);
-    } else {
-      const dino = rand(['🦕', '🐘', '🐢']);
-      seq = [{ v: dino, sz: 'sz-lg' }, { v: dino, sz: 'sz-sm' }, { v: dino, sz: 'sz-lg' }];
-      ans = { v: dino, sz: 'sz-sm' };
-      opts = shuffle([{ v: dino, sz: 'sz-lg' }, { v: dino, sz: 'sz-sm' }]);
-    }
-    const norm = (x) => typeof x === 'string' ? { v: x, sz: '' } : x;
-    const cars = seq.map(norm);
-    setPrompt(TXT[state.lang].pTrain);
-
-    $('#board').innerHTML = `
-      <div class="train-track" id="track">
-        <div class="loco" aria-hidden="true">
-          <svg viewBox="0 0 64 58">
-            <rect x="6" y="24" width="38" height="22" rx="6" fill="#FF6B6B" stroke="#2C3E50" stroke-width="3"/>
-            <rect x="28" y="10" width="24" height="36" rx="6" fill="#FFD93D" stroke="#2C3E50" stroke-width="3"/>
-            <rect x="11" y="12" width="10" height="12" rx="3" fill="#4EA8DE" stroke="#2C3E50" stroke-width="2.5"/>
-            <rect x="33" y="16" width="14" height="12" rx="3" fill="#D9ECFB" stroke="#2C3E50" stroke-width="2.5"/>
-            <circle cx="17" cy="49" r="6" fill="#2C3E50"/><circle cx="17" cy="49" r="2.2" fill="#FFE066"/>
-            <circle cx="40" cy="49" r="6" fill="#2C3E50"/><circle cx="40" cy="49" r="2.2" fill="#FFE066"/>
-          </svg>
-        </div>
-        ${cars.map(c => `<div class="car ${c.sz}">${c.v}</div>`).join('')}
-        <div class="car slot" id="train-slot">❓</div>
-      </div>
-      <div class="choices">
-        ${opts.map((o, i) => `<button class="choice-btn ${o.sz}" data-idx="${i}" data-icon="${o.v}">${o.v}</button>`).join('')}
-      </div>`;
-
-    const check = (idx, btn) => {
-      if (state.locked) return;
-      const pick = opts[idx];
-      if (pick.v === ans.v && pick.sz === ans.sz) {
-        state.locked = true;
-        btn.classList.add('right');
-        const slot = $('#train-slot');
-        slot.textContent = pick.v;
-        if (pick.sz) slot.classList.add(pick.sz);
-        slot.classList.add('filled');
-        playChime();
-        setTimeout(() => { playWhistle(); $('#track').classList.add('go'); }, 350);
-        setTimeout(nextRound, 1150);
-      } else {
-        playBoing();
-        btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
-      }
-    };
-
-    document.querySelectorAll('.choice-btn').forEach(btn => {
-      btn.onclick = () => check(+btn.dataset.idx, btn);
-      makeDraggable(btn, (el) => el && el.closest('#train-slot'), () => check(+btn.dataset.idx, btn));
-    });
-  }
-
-  // =========================================================
-  // 2. BALANCE SEESAW
-  // =========================================================
-  function loadSeesaw() {
-    let targetW = 1, leftItems = [], rightItem = '🍓', unitW = 1, rightCount = 0;
-    if (state.diff === 'easy') {
-      const pic = rand(['🐥', '🐱', '🍎', '🐻']);
-      leftItems = [{ v: pic, big: false }]; targetW = 1; rightItem = pic;
-      setPrompt(TXT[state.lang].pSeesaw1);
-    } else if (state.diff === 'medium') {
-      const n = 2 + Math.floor(Math.random() * 3); // 2..4
-      rightItem = '🍓'; targetW = n;
-      leftItems = Array.from({ length: n }, () => ({ v: '🍓', big: false }));
-      setPrompt(TXT[state.lang].pSeesaw);
-    } else {
-      const eq = rand([
-        { big: '🍉', sm: '🍎', val: 2 },
-        { big: '🐘', sm: '🐥', val: 3 },
-        { big: '🎃', sm: '🍊', val: 2 }
-      ]);
-      leftItems = [{ v: eq.big, big: true }]; targetW = eq.val; rightItem = eq.sm;
-      setPrompt(state.lang === 'zh' ? `1个大${eq.big} = ${eq.val}个小${eq.sm}，放几个${eq.sm}？` : `1 big ${eq.big} = ${eq.val} small ${eq.sm}. Balance it!`);
-    }
-
-    const renderSeesaw = () => {
-      const diff = targetW - rightCount * unitW;
-      const deg = Math.max(-14, Math.min(14, -diff * 5));
-      const bal = diff === 0;
-      $('#board').innerHTML = `
-        <div class="seesaw-stage">
-          <div class="beam-wrap ${bal ? 'balanced' : ''}" style="transform:rotate(${deg}deg)">
-            <div class="tray">${leftItems.map(x => `<span class="tray-item ${x.big ? 'big' : ''}">${x.v}</span>`).join('')}</div>
-            <div class="tray right-tray" id="r-tray">
-              ${rightCount ? Array.from({ length: rightCount }, () => `<span class="tray-item">${rightItem}</span>`).join('') : '<span style="opacity:.4;font-size:1.2rem">+</span>'}
-            </div>
-          </div>
-          <div class="fulcrum"></div>
-        </div>
-        <div class="choices">
-          <button class="choice-btn" id="add-one" data-icon="${rightItem}">${rightItem}<span style="font-size:.95rem">+1</span></button>
-          ${rightCount > 0 ? `<button class="choice-btn" id="sub-one" style="min-width:74px;font-size:1.4rem">↩️ -1</button>` : ''}
-        </div>`;
-
-      if (bal) {
-        state.locked = true;
-        playChime();
-        setTimeout(nextRound, 950);
-        return;
-      }
-      const addFn = () => {
-        if (state.locked) return;
-        if (rightCount >= targetW + 1) { playBoing(); return; }
-        rightCount++;
-        renderSeesaw();
-      };
-      $('#add-one').onclick = addFn;
-      $('#r-tray').onclick = addFn;
-      makeDraggable($('#add-one'), (el) => el && el.closest('#r-tray'), addFn);
-      if ($('#sub-one')) $('#sub-one').onclick = () => { if (!state.locked && rightCount > 0) { rightCount--; renderSeesaw(); } };
-    };
-    renderSeesaw();
-  }
-
-  // =========================================================
-  // 3. PEEKABOO BOX
-  // =========================================================
-  function loadPeekaboo() {
-    const critter = rand(['🐰', '🐥', '🐸', '🐱']);
-    const total = state.diff === 'easy' ? (2 + Math.floor(Math.random() * 2)) : (3 + Math.floor(Math.random() * (maxQ() - 2)));
-    const hide = 1 + Math.floor(Math.random() * (total - 1));
-    const opts = shuffle([...new Set([hide, Math.max(1, hide - 1), Math.min(maxQ(), hide + 1), total])]).slice(0, 3);
-    if (!opts.includes(hide)) opts[0] = hide;
-    const choices = shuffle(opts);
-
-    state.locked = true;
-    setPrompt(TXT[state.lang].pPeekWait);
-    $('#board').innerHTML = `
-      <div class="meadow" id="meadow">
-        ${Array.from({ length: total }, (_, i) => `
-          <div class="critter-slot" style="animation-delay:${i * 0.15}s">
-            <span>${critter}</span>
-            ${i < hide ? `<div class="hide-box off" data-hbox>🎁</div>` : ''}
-          </div>`).join('')}
-      </div>
-      <div class="choices" id="peek-choices" hidden>
-        ${choices.map(n => `<button class="choice-btn" data-n="${n}">${numHTML(n)}</button>`).join('')}
-      </div>`;
-
-    setTimeout(() => {
-      document.querySelectorAll('[data-hbox]').forEach(b => b.classList.remove('off'));
-      state.locked = false;
-      $('#peek-choices').hidden = false;
-      setPrompt(TXT[state.lang].pPeekAsk);
-    }, 1800);
-
-    document.querySelectorAll('#peek-choices .choice-btn').forEach(btn => {
-      btn.onclick = () => {
-        if (state.locked) return;
-        if (+btn.dataset.n === hide) {
-          state.locked = true;
-          btn.classList.add('right');
-          document.querySelectorAll('[data-hbox]').forEach(b => b.classList.add('off'));
-          playChime();
-          setTimeout(nextRound, 1100);
-        } else {
-          playBoing();
-          btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
-        }
-      };
-    });
-  }
-
-  // =========================================================
-  // 4. FAIR SHARING
-  // =========================================================
-  function loadShare() {
-    const pair = rand([
-      { face: '🐻', food: '🍪' },
-      { face: '🐵', food: '🍌' },
-      { face: '🐰', food: '🥕' },
-      { face: '🐼', food: '🍙' }
-    ]);
-    const animalsCount = state.diff === 'easy' ? (Math.random() > 0.5 ? 2 : 3) : (state.diff === 'medium' ? 2 : 3);
-    const each = state.diff === 'easy' ? 1 : (state.diff === 'hard' && animalsCount === 2 ? 2 : 1 + Math.floor(Math.random() * 2));
-    let remaining = animalsCount * each;
-    const plates = Array(animalsCount).fill(0);
-    setPrompt(TXT[state.lang].pShare);
-
-    const renderShare = () => {
-      const maxP = Math.max(...plates);
-      const minP = Math.min(...plates);
-      const done = remaining === 0 && minP === maxP && maxP === each;
-      $('#board').innerHTML = `
-        <div class="animals-row">
-          ${plates.map((cnt, i) => `
-            <div class="animal-slot ${done ? 'happy' : cnt < maxP ? 'waiting' : ''}" data-plate="${i}">
-              <div class="animal-face">${done ? '🥳' : pair.face}</div>
-              <div class="plate">${Array.from({ length: cnt }, () => `<span>${pair.food}</span>`).join('')}</div>
-            </div>`).join('')}
-        </div>
-        <div class="basket" id="share-basket">
-          ${remaining ? Array.from({ length: remaining }, (_, i) => `<span class="treat" data-icon="${pair.food}" data-treat="${i}">${pair.food}</span>`).join('') : '<span style="opacity:.45;font-weight:800">✨</span>'}
-        </div>`;
-
-      if (done) {
-        state.locked = true;
-        playChime();
-        setTimeout(nextRound, 950);
-        return;
-      }
-      const giveTo = (idx) => {
-        if (state.locked || remaining <= 0) return;
-        remaining--; plates[idx]++;
-        renderShare();
-      };
-      document.querySelectorAll('.animal-slot').forEach(slot => {
-        slot.onclick = () => {
-          const idx = +slot.dataset.plate;
-          if (remaining > 0) giveTo(idx);
-          else if (plates[idx] > 0) { plates[idx]--; remaining++; renderShare(); }
-        };
-      });
-      document.querySelectorAll('.treat').forEach(tr => {
-        makeDraggable(tr, (el) => el && el.closest('.animal-slot'), (slot) => giveTo(+slot.dataset.plate));
-      });
-    };
-    renderShare();
-  }
-
-  // =========================================================
-  // 5. SORTING BASKETS
-  // =========================================================
-  function loadSort() {
-    const themes = [
-      {
-        a: { ico: '🔴', zh: '红色', en: 'Red' },
-        b: { ico: '🔵', zh: '蓝色', en: 'Blue' },
-        items: [
-          { v: '🍎', g: 'a' }, { v: '🍓', g: 'a' }, { v: '🐞', g: 'a' },
-          { v: '🐳', g: 'b' }, { v: '🫐', g: 'b' }, { v: '🚙', g: 'b' }
-        ]
-      },
-      {
-        a: { ico: '🕊️', zh: '天上飞', en: 'Flying' },
-        b: { ico: '🐟', zh: '水里游', en: 'Swimming' },
-        items: [
-          { v: '🐝', g: 'a' }, { v: '🦋', g: 'a' }, { v: '🦅', g: 'a' },
-          { v: '🐠', g: 'b' }, { v: '🐙', g: 'b' }, { v: '🐬', g: 'b' }
-        ]
-      },
-      {
-        a: { ico: '🍓', zh: '水果', en: 'Fruit' },
-        b: { ico: '🐼', zh: '小动物', en: 'Animals' },
-        items: [
-          { v: '🍌', g: 'a' }, { v: '🍉', g: 'a' }, { v: '🍇', g: 'a' },
-          { v: '🐶', g: 'b' }, { v: '🐱', g: 'b' }, { v: '🦁', g: 'b' }
-        ]
-      }
-    ];
-    const th = rand(themes);
-    const item = rand(th.items);
-    setPrompt(TXT[state.lang].pSort);
-
-    $('#board').innerHTML = `
-      <div class="sort-item-stage" id="sort-item" data-icon="${item.v}">${item.v}</div>
-      <div class="baskets-row">
-        <button class="basket-bin" data-bin="a"><span class="bico">${th.a.ico}</span><span class="blbl">${th.a[state.lang]}</span></button>
-        <button class="basket-bin" data-bin="b"><span class="bico">${th.b.ico}</span><span class="blbl">${th.b[state.lang]}</span></button>
-      </div>`;
-
-    const check = (binEl) => {
-      if (state.locked) return;
-      if (binEl.dataset.bin === item.g) {
-        state.locked = true;
-        binEl.classList.add('right');
-        $('#sort-item').style.transform = 'scale(0.2)';
-        $('#sort-item').style.opacity = '0';
-        playChime();
-        setTimeout(nextRound, 800);
-      } else {
-        playBoing();
-        binEl.classList.remove('wrong'); void binEl.offsetWidth; binEl.classList.add('wrong');
-      }
-    };
-
-    document.querySelectorAll('.basket-bin').forEach(b => { b.onclick = () => check(b); });
-    makeDraggable($('#sort-item'), (el) => el && el.closest('.basket-bin'), (bin) => check(bin));
-  }
-
-  function loadRound() {
-    state.locked = false;
-    renderDots();
-    const map = { train: loadTrain, seesaw: loadSeesaw, peekaboo: loadPeekaboo, share: loadShare, sort: loadSort };
-    map[state.game]();
-  }
-
-  function startGame(g) {
-    state.game = g; state.round = 0;
-    $('#home-view').hidden = true;
-    $('#game-view').hidden = false;
-    $('#back-home').hidden = false;
-    $('#top-title').textContent = TXT[state.lang][{ train: 'g1', seesaw: 'g2', peekaboo: 'g3', share: 'g4', sort: 'g5' }[g]];
-    loadRound();
-  }
-
-  function goHome() {
-    state.game = null; state.locked = false;
-    $('#win-modal').hidden = true;
-    $('#game-view').hidden = true;
-    $('#home-view').hidden = false;
-    $('#back-home').hidden = true;
-    $('#top-title').textContent = 'Little Math 小小数学';
-  }
-
-  // ---- Wire Controls ----
-  document.querySelectorAll('.diff-btn').forEach(b => {
-    b.onclick = () => { state.diff = b.dataset.diff; localStorage.setItem('lm-diff', state.diff); syncUI(); };
-  });
-  document.querySelectorAll('.game-card').forEach(c => {
-    c.onclick = () => startGame(c.dataset.game);
-  });
-  $('#back-home').onclick = goHome;
-  $('#win-home').onclick = goHome;
-  $('#win-again').onclick = () => { $('#win-modal').hidden = true; startGame(state.game); };
-  $('#speak-prompt').onclick = () => speak($('#prompt-text').textContent);
-  $('#lang-toggle').onclick = () => {
-    state.lang = state.lang === 'zh' ? 'en' : 'zh';
-    localStorage.setItem('lm-lang', state.lang);
-    syncUI();
-    if (state.game) loadRound();
+  $('auth-close').hidden = true;
+  $('auth-skip').hidden = true;
+  $('auth-zh').onclick = () => { lang = 'zh'; sync(); };
+  $('auth-en').onclick = () => { lang = 'en'; sync(); };
+  const googleAction = async () => {
+    const res = await window.LWWAuth.signInWithGoogle();
+    if (res && res.error) alert(res.error.message);
   };
-  $('#num-toggle').onclick = () => {
-    state.showNum = !state.showNum;
-    localStorage.setItem('lm-num', state.showNum ? '1' : '0');
-    syncUI();
-    if (state.game) loadRound();
-  };
-  $('#mute-toggle').onclick = () => {
-    state.muted = !state.muted;
-    localStorage.setItem('lm-mute', state.muted ? '1' : '0');
-    syncUI();
-  };
-
-  syncUI();
-
-  // ---- Required Login Gate for Little Math (Supabase Auth) ----
-  (async () => {
-    const modal = $('#auth-modal'), stepHome = $('#auth-step-home'), stepForm = $('#auth-step-form');
-    const statusBtn = $('#auth-status-btn'), statusLbl = $('#auth-status-lbl'), statusIco = $('#auth-status-ico');
-    const logoutModal = $('#logout-modal');
-    const formMsg = $('#auth-form-msg');
-    let lang = state.lang, mode = 'login', currentUser = null;
-    const resolveAva = (a) => a && a.startsWith('./') ? '../' + a.slice(2) : a;
-    const syncStatus = async () => {
-      currentUser = window.LWWAuth ? await window.LWWAuth.getUser() : null;
-      if (statusBtn && statusLbl) {
-        if (currentUser && currentUser.email) {
-          const prof = window.LWWAuth.getProfile(currentUser);
-          statusLbl.textContent = prof.name;
-          if (statusIco) statusIco.innerHTML = prof.avatar ? `<img class="pill-ava" src="${resolveAva(prof.avatar)}" alt="">` : '👤';
-          statusBtn.style.background = '#D8F3E5';
-          statusBtn.style.borderColor = '#3BB273';
-          statusBtn.title = `${prof.email} (Tap to sign out)`;
-        } else {
-          statusLbl.textContent = 'Sign in';
-          if (statusIco) statusIco.textContent = '👤';
-          statusBtn.style.background = '#FFFDF7';
-          statusBtn.style.borderColor = '';
-          statusBtn.title = 'Sign in required';
-        }
-      }
-      return currentUser;
-    };
+  $('auth-google').onclick = googleAction;
+  $('auth-google-form').onclick = googleAction;
+  $('auth-go-login').onclick = () => { mode = 'login'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
+  $('auth-go-reg').onclick = () => { mode = 'reg'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
+  $('auth-back').onclick = () => { stepForm.hidden = true; stepHome.hidden = false; };
+  $('auth-switch-btn').onclick = () => { mode = mode === 'login' ? 'reg' : 'login'; formMsg.textContent = ''; sync(); };
+  stepForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const email = $('auth-email').value.trim(), pass = $('auth-pass').value;
+    if (!email || !pass) return;
+    formMsg.textContent = '...';
+    const res = mode === 'login'
+      ? await window.LWWAuth.signInEmail(email, pass)
+      : await window.LWWAuth.signUpEmail(email, pass);
+    if (res.error) { formMsg.textContent = res.error.message; return; }
+    if (mode === 'reg' && (!res.data || !res.data.session)) { formMsg.textContent = COPY[lang].checkMail; return; }
     await syncStatus();
-    if (statusBtn) {
-      statusBtn.onclick = () => {
-        if (currentUser) {
-          if (logoutModal) { $('#logout-email').textContent = currentUser.email; logoutModal.hidden = false; }
-        } else {
-          stepHome.hidden = false; stepForm.hidden = true; formMsg.textContent = ''; sync(); modal.hidden = false;
-        }
-      };
-    }
-    if ($('#logout-cancel')) $('#logout-cancel').onclick = () => { logoutModal.hidden = true; };
-    if ($('#logout-confirm')) $('#logout-confirm').onclick = async () => {
-      logoutModal.hidden = true;
-      await window.LWWAuth.signOut();
-      await syncStatus();
-      stepHome.hidden = false; stepForm.hidden = true; formMsg.textContent = ''; sync(); modal.hidden = false;
-    };
-    const COPY = {
-      zh: {
-        title: '请先登录 LittleWeiWei!', sub: '登录后即可开始玩 Little Math 小小数学。',
-        google: '用 Gmail 直接登录',
-        login: '我有账号 · 登录', h1: '已经绑定过 email 的，用 email + 密码登录',
-        reg: '创建新账号', h2: '第一次用：输入 email 和密码注册',
-        note: '登入只用来保存进度，不会寄广告。',
-        back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
-        pass: '密码 (至少6位)', submitLogin: '登录', submitReg: '创建账号',
-        swToRegTxt: '还没有账号？', swToRegBtn: '免费创建新账号',
-        swToLogTxt: '已经有账号了？', swToLogBtn: '直接登录',
-        checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
-      },
-      en: {
-        title: 'Sign in to LittleWeiWei!', sub: 'Please sign in to play Little Math.',
-        google: 'Continue with Gmail',
-        login: 'I have an account · Sign in', h1: 'Already have an account? Sign in with email + password',
-        reg: 'Create New Account', h2: 'First time: enter email & password to register',
-        note: 'Email is only used to save progress. No spam.',
-        back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
-        pass: 'Password (min 6 chars)', submitLogin: 'Sign in', submitReg: 'Create Account',
-        swToRegTxt: "Don't have an account yet?", swToRegBtn: 'Create free account',
-        swToLogTxt: 'Already have an account?', swToLogBtn: 'Sign in',
-        checkMail: 'Account created! Check your email inbox to confirm.'
-      }
-    };
-    const sync = () => {
-      const c = COPY[lang];
-      $('#auth-zh').classList.toggle('on', lang === 'zh');
-      $('#auth-en').classList.toggle('on', lang === 'en');
-      $('#auth-title').textContent = c.title; $('#auth-sub').textContent = c.sub;
-      $('#auth-google-lbl').textContent = c.google;
-      $('#auth-google-form-lbl').textContent = c.google;
-      $('#auth-go-login').textContent = c.login; $('#auth-h1').textContent = c.h1;
-      $('#auth-go-reg').textContent = c.reg; $('#auth-h2').textContent = c.h2;
-      $('#auth-note').textContent = c.note;
-      if ($('#auth-home-link')) $('#auth-home-link').textContent = lang === 'zh' ? '🏠 返回 LittleWeiWei' : '🏠 Back to LittleWeiWei';
-      $('#auth-back').textContent = c.back;
-      $('#auth-form-title').textContent = mode === 'login' ? c.fLogin : c.fReg;
-      $('#auth-pass').placeholder = c.pass;
-      $('#auth-switch-txt').textContent = mode === 'login' ? c.swToRegTxt : c.swToLogTxt;
-      $('#auth-switch-btn').textContent = mode === 'login' ? c.swToRegBtn : c.swToLogBtn;
-      const sub = $('#auth-submit');
-      sub.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
-      sub.className = 'auth-big ' + (mode === 'login' ? 'green' : 'blue');
-    };
-    // Little Math requires login: hide close & skip buttons
-    $('#auth-close').hidden = true;
-    $('#auth-skip').hidden = true;
-    $('#auth-zh').onclick = () => { lang = 'zh'; sync(); };
-    $('#auth-en').onclick = () => { lang = 'en'; sync(); };
-    const googleAction = async () => {
-      const res = await window.LWWAuth.signInWithGoogle();
-      if (res && res.error) alert(res.error.message);
-    };
-    $('#auth-google').onclick = googleAction;
-    $('#auth-google-form').onclick = googleAction;
-    $('#auth-go-login').onclick = () => { mode = 'login'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
-    $('#auth-go-reg').onclick = () => { mode = 'reg'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
-    $('#auth-back').onclick = () => { stepForm.hidden = true; stepHome.hidden = false; };
-    $('#auth-switch-btn').onclick = () => { mode = mode === 'login' ? 'reg' : 'login'; formMsg.textContent = ''; sync(); };
-    stepForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const email = $('#auth-email').value.trim(), pass = $('#auth-pass').value;
-      if (!email || !pass) return;
-      formMsg.textContent = '...';
-      const res = mode === 'login'
-        ? await window.LWWAuth.signInEmail(email, pass)
-        : await window.LWWAuth.signUpEmail(email, pass);
-      if (res.error) { formMsg.textContent = res.error.message; return; }
-      if (mode === 'reg' && (!res.data || !res.data.session)) { formMsg.textContent = COPY[lang].checkMail; return; }
-      await syncStatus();
-      modal.hidden = true;
-    };
-    sync();
-    if (!currentUser) modal.hidden = false;
-  })();
+    modal.hidden = true;
+  };
+  sync();
+  if (!currentUser) modal.hidden = false;
 })();
 </script>
 </body>
