@@ -94,9 +94,19 @@
     return sb.auth.updateUser({ data: meta });
   }
 
+  function getProfile(userObj) {
+    let localProf = {};
+    try { localProf = JSON.parse(localStorage.getItem('lww-profile') || '{}'); } catch {}
+    const meta = (userObj && userObj.user_metadata) || {};
+    const email = (userObj && userObj.email) || '';
+    const name = localProf.display_name || meta.display_name || (email ? email.split('@')[0] : '');
+    const avatar = localProf.avatar_url || meta.avatar_url || '';
+    return { name, avatar, email };
+  }
+
   function isConfigured() {
     return !!getClient();
   }
 
-  window.LWWAuth = { getUser, signInWithGoogle, signInEmail, signUpEmail, signOut, resetPassword, updateProfile, isConfigured };
+  window.LWWAuth = { getUser, getProfile, signInWithGoogle, signInEmail, signUpEmail, signOut, resetPassword, updateProfile, isConfigured };
 })();

@@ -535,7 +535,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
 @keyframes fly { from{transform:translate(0,0) scale(.6);opacity:1} to{transform:translate(var(--dx),var(--dy)) scale(1.3);opacity:0} }
 @media (prefers-reduced-motion: reduce) { *{animation:none!important;transition:none!important} }
 .auth-modal { position: fixed; inset: 0; z-index: 80; background: rgba(44, 62, 80, .52); display: grid; place-items: center; padding: 16px; }
-.auth-card { background: #FFF9EC; border: 3.5px solid #4A3520; border-radius: 26px; padding: 24px 20px 18px; max-width: 390px; width: 100%; text-align: center; box-shadow: 0 14px 34px rgba(0, 0, 0, .24); font-family: var(--f-display); color: #2C3E50; }
+.auth-card { background: #FFF9EC; border: 3.5px solid #4A3520; border-radius: 26px; padding: 24px 20px 18px; max-width: 390px; width: 100%; margin: 0 auto; text-align: center; box-shadow: 0 14px 34px rgba(0, 0, 0, .24); font-family: var(--f-display); color: #2C3E50; box-sizing: border-box; }
 .auth-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .auth-lang { display: inline-flex; background: #fff; border: 2px solid #4A3520; border-radius: 999px; overflow: hidden; }
 .auth-lang button { border: 0; background: transparent; padding: 4px 12px; font: inherit; font-weight: 800; font-size: .85rem; color: #4A3520; }
@@ -551,8 +551,9 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
 .auth-skip { background: none; border: 0; font: inherit; font-weight: 800; font-size: .92rem; color: #5C4632; text-decoration: underline; text-underline-offset: 4px; }
 .auth-note { margin: 10px 0 0; font-size: .76rem; font-weight: 600; color: #8C7762; }
 .auth-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.auth-input { width: 100%; padding: 10px 14px; border-radius: 14px; border: 2.5px solid #4A3520; background: #fff; font: inherit; font-size: 1rem; font-weight: 600; color: #2C3E50; }
+.auth-input { width: 100%; padding: 10px 14px; border-radius: 14px; border: 2.5px solid #4A3520; background: #fff; font: inherit; font-size: 1rem; font-weight: 600; color: #2C3E50; box-sizing: border-box; }
 .auth-back { align-self: flex-start; background: none; border: 0; font: inherit; font-weight: 800; color: #2E90D9; padding: 0; }
+.pill-ava { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; display: inline-block; vertical-align: middle; }
 </style>
 
 <div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
@@ -724,7 +725,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
       </div>
       <div class="row">
         <a class="chip fs-btn" href="../" style="text-decoration:none;background:#FFF2C7" aria-label="Back to LittleWeiWei">🏠 <span class="lbl">LittleWeiWei</span></a>
-        <button class="chip fs-btn" id="auth-status-btn" type="button" style="background:#FFFDF7" aria-label="Account status">👤 <span class="lbl" id="auth-status-lbl">Sign in</span></button>
+        <button class="chip fs-btn" id="auth-status-btn" type="button" style="background:#FFFDF7" aria-label="Account status"><span id="auth-status-ico">👤</span> <span class="lbl" id="auth-status-lbl">Sign in</span></button>
         <button class="chip me-btn" id="me-btn" aria-haspopup="dialog" aria-label="Made by Jack"><img src="little-words-img/jack-avatar.png" alt=""><span class="me-lbl"> Made by Jack</span></button>
         <button class="chip fs-btn share-btn" id="share-btn" aria-haspopup="dialog" aria-label="Share"><span data-emo="📤">📤</span> <span class="lbl">Share</span></button>
         <button class="stars" id="stars" aria-haspopup="dialog" aria-label="Stars and sticker book">⭐ 0</button>
@@ -824,6 +825,17 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
         <button type="button" id="auth-switch-btn" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:#2E90D9;text-decoration:underline;cursor:pointer">免费创建新账号</button>
       </div>
     </form>
+  </div>
+</div>
+
+<div class="auth-modal" id="logout-modal" hidden role="dialog" aria-modal="true" aria-labelledby="logout-title">
+  <div class="auth-card" style="max-width:340px">
+    <h3 id="logout-title" style="margin-bottom:6px">Sign Out? / 确定退出登录？</h3>
+    <p class="auth-sub" id="logout-email" style="margin-bottom:16px"></p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button type="button" id="logout-cancel" class="chip" style="background:#EEE;padding:9px 20px">Cancel</button>
+      <button type="button" id="logout-confirm" class="chip" style="background:#E53935;color:#fff;padding:9px 20px">Sign Out</button>
+    </div>
   </div>
 </div>
 
@@ -2500,20 +2512,25 @@ if ('serviceWorker' in navigator) {
 
 (async () => {
   const modal = $('#auth-modal'), stepHome = $('#auth-step-home'), stepForm = $('#auth-step-form');
-  const statusBtn = $('#auth-status-btn'), statusLbl = $('#auth-status-lbl');
+  const statusBtn = $('#auth-status-btn'), statusLbl = $('#auth-status-lbl'), statusIco = $('#auth-status-ico');
+  const logoutModal = $('#logout-modal');
   if (!modal) return;
   const formMsg = $('#auth-form-msg');
   let lang = 'zh', mode = 'login', currentUser = null;
+  const resolveAva = (a) => a && a.startsWith('./') ? '../' + a.slice(2) : a;
   const syncStatus = async () => {
     currentUser = window.LWWAuth ? await window.LWWAuth.getUser() : null;
     if (statusBtn && statusLbl) {
       if (currentUser && currentUser.email) {
-        statusLbl.textContent = currentUser.email.split('@')[0];
+        const prof = window.LWWAuth.getProfile(currentUser);
+        statusLbl.textContent = prof.name;
+        if (statusIco) statusIco.innerHTML = prof.avatar ? `<img class="pill-ava" src="${resolveAva(prof.avatar)}" alt="">` : '👤';
         statusBtn.style.background = '#D8F3E5';
         statusBtn.style.borderColor = '#3BB273';
-        statusBtn.title = `${currentUser.email} (Tap to sign out)`;
+        statusBtn.title = `${prof.email} (Tap to sign out)`;
       } else {
         statusLbl.textContent = 'Sign in';
+        if (statusIco) statusIco.textContent = '👤';
         statusBtn.style.background = '#FFFDF7';
         statusBtn.style.borderColor = '';
         statusBtn.title = 'Not signed in';
@@ -2523,15 +2540,20 @@ if ('serviceWorker' in navigator) {
   };
   await syncStatus();
   if (statusBtn) {
-    statusBtn.onclick = async () => {
+    statusBtn.onclick = () => {
       if (currentUser) {
-        await window.LWWAuth.signOut();
-        await syncStatus();
+        if (logoutModal) { $('#logout-email').textContent = currentUser.email; logoutModal.hidden = false; }
       } else {
         stepHome.hidden = false; stepForm.hidden = true; formMsg.textContent = ''; sync(); modal.hidden = false;
       }
     };
   }
+  if ($('#logout-cancel')) $('#logout-cancel').onclick = () => { logoutModal.hidden = true; };
+  if ($('#logout-confirm')) $('#logout-confirm').onclick = async () => {
+    logoutModal.hidden = true;
+    await window.LWWAuth.signOut();
+    await syncStatus();
+  };
   const COPY = {
     zh: {
       title: '欢迎来到 LittleWeiWei!', sub: '换手机、重装游戏，进度都不会不见。',

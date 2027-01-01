@@ -724,18 +724,24 @@ loadCurrentItem();
   const formMsg = document.getElementById('authFormMsg');
   const statusBtn = document.getElementById('authStatusBtn');
   const statusLbl = document.getElementById('authStatusLbl');
+  const statusIco = document.getElementById('authStatusIco');
+  const logoutModal = document.getElementById('logoutModal');
   if (!modal) return;
   let lang = 'zh', mode = 'login', currentUser = null;
+  const resolveAva = (a) => a && a.startsWith('./') ? '../' + a.slice(2) : a;
   const syncStatus = async () => {
     currentUser = window.LWWAuth ? await window.LWWAuth.getUser() : null;
     if (statusBtn && statusLbl) {
       if (currentUser && currentUser.email) {
-        statusLbl.textContent = currentUser.email.split('@')[0];
+        const prof = window.LWWAuth.getProfile(currentUser);
+        statusLbl.textContent = prof.name;
+        if (statusIco) statusIco.innerHTML = prof.avatar ? `<img src="${resolveAva(prof.avatar)}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:middle">` : '👤';
         statusBtn.style.background = '#D8F3E5';
         statusBtn.style.borderColor = '#3BB273';
-        statusBtn.title = `${currentUser.email} (Tap to sign out)`;
+        statusBtn.title = `${prof.email} (Tap to sign out)`;
       } else {
         statusLbl.textContent = 'Sign in';
+        if (statusIco) statusIco.textContent = '👤';
         statusBtn.style.background = '#FFFDF7';
         statusBtn.style.borderColor = '#F0E4CE';
         statusBtn.title = 'Not signed in';
@@ -745,16 +751,21 @@ loadCurrentItem();
   };
   await syncStatus();
   if (statusBtn) {
-    statusBtn.onclick = async () => {
+    statusBtn.onclick = () => {
       if (currentUser) {
-        await window.LWWAuth.signOut();
-        await syncStatus();
+        if (logoutModal) { document.getElementById('logoutEmail').textContent = currentUser.email; logoutModal.classList.remove('hidden'); }
       } else {
         stepHome.classList.remove('hidden'); stepForm.classList.add('hidden'); stepForm.style.display = '';
         formMsg.textContent = ''; sync(); modal.classList.remove('hidden');
       }
     };
   }
+  if (document.getElementById('logoutCancel')) document.getElementById('logoutCancel').onclick = () => logoutModal.classList.add('hidden');
+  if (document.getElementById('logoutConfirm')) document.getElementById('logoutConfirm').onclick = async () => {
+    logoutModal.classList.add('hidden');
+    await window.LWWAuth.signOut();
+    await syncStatus();
+  };
   const COPY = {
     zh: {
       title: '欢迎来到 LittleWeiWei!', sub: '换手机、重装游戏，进度都不会不见。',
