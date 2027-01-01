@@ -9,11 +9,64 @@ const fruit = [
 const icon = i => '<svg viewBox="0 0 100 100" stroke="#3c3540" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">' + fruit[i] + '<path stroke="white" opacity=".7" stroke-width="6" d="' + ['M24 49l3-6', 'M57 63l5-5', 'M29 44l1-1', 'M26 48l4-6'][i] + '"/></svg>';
 
 let zh = false, on = true, musicOn = true, n = 0, busy = false, roundWon = false, seq, ctx, timers = [], drag, offset = 0;
-let bgmTimer = null, bgmStep = 0;
-const BGM_NOTES = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33];
 
 const tr = (a, b) => zh ? b : a;
 const later = (fn, t) => timers.push(setTimeout(fn, t));
+
+/* ---------- background music: gentle music-box tune + soft bass (same style as Little Words) ---------- */
+const MUSIC = (() => {
+  const BPM = 100, EIGHTH = 60 / BPM / 2, BASE = 0.09, DUCKED = 0.025;
+  const MEL = [72,0,76,0,79,0,76,0,  77,0,81,0,79,77,76,0,  74,0,79,0,83,0,79,0,  76,74,72,0,72,0,0,0,
+               76,0,72,0,69,0,72,0,  77,0,76,0,74,0,72,0,   74,76,77,79,77,0,74,0, 72,0,79,0,72,0,0,0];
+  const ROOT = [48,53,55,48,45,53,55,48];
+  const hz = k => 440 * Math.pow(2, (k - 69) / 12);
+  let mctx = null, master = null, timer = null, step = 0, next = 0, active = false, ducked = false;
+  function mTone(f, t, len, vol, type) {
+    const o = mctx.createOscillator(), g = mctx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + len + 0.05);
+  }
+  function tick() {
+    if (!mctx || mctx.state !== 'running') return;
+    if (next < mctx.currentTime - 0.5) next = mctx.currentTime + 0.05;
+    while (next < mctx.currentTime + 0.25) {
+      const m = MEL[step], bar = Math.floor(step / 8);
+      if (m) { mTone(hz(m), next, 1.1, 0.5, 'sine'); mTone(hz(m) * 2, next, 0.35, 0.12, 'sine'); }
+      if (step % 8 === 0) mTone(hz(ROOT[bar]), next, 1.2, 0.32, 'triangle');
+      if (step % 8 === 4) mTone(hz(ROOT[bar] + 7), next, 1.0, 0.22, 'triangle');
+      next += EIGHTH; step = (step + 1) % MEL.length;
+    }
+  }
+  function levelGain() {
+    if (master && mctx) master.gain.setTargetAtTime(active ? (ducked ? DUCKED : BASE) : 0.0001, mctx.currentTime, 0.12);
+  }
+  function wake() {
+    if (active && mctx && mctx.state !== 'running') {
+      mctx.resume().then(() => { if (active) { next = Math.max(next, mctx.currentTime + 0.05); levelGain(); } }).catch(() => {});
+    }
+  }
+  return {
+    start() {
+      try {
+        if (!mctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; mctx = new AC(); master = mctx.createGain(); master.gain.value = 0.0001; master.connect(mctx.destination); }
+        active = true;
+        if (mctx.state !== 'running') mctx.resume().then(() => { if (active) { next = Math.max(next, mctx.currentTime + 0.05); levelGain(); } }).catch(() => {});
+        levelGain();
+        if (!timer) { next = mctx.currentTime + 0.1; timer = setInterval(tick, 60); }
+      } catch (e) {}
+    },
+    stop() { active = false; levelGain(); clearInterval(timer); timer = null; },
+    duck(d) { ducked = d; levelGain(); },
+    pause(p) { try { if (mctx) p ? mctx.suspend() : wake(); } catch (e) {} },
+    wake
+  };
+})();
+document.addEventListener('visibilitychange', () => MUSIC.pause(document.hidden));
+document.addEventListener('pointerdown', () => { if (on && musicOn) MUSIC.start(); MUSIC.wake(); }, { passive: true });
+document.addEventListener('keydown', () => { if (on && musicOn) MUSIC.start(); MUSIC.wake(); });
 
 function ensureCtx() {
   if (!window.AudioContext && !window.webkitAudioContext) return null;
@@ -27,55 +80,63 @@ function tone(f, d = .17) {
   const c = ensureCtx();
   if (!c) return;
   const o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine';
   o.frequency.value = f;
-  g.gain.value = .09;
+  g.gain.value = .1;
   g.gain.exponentialRampToValueAtTime(.001, c.currentTime + d);
   o.connect(g).connect(c.destination);
   o.start();
   o.stop(c.currentTime + d);
 }
 
-function playBgmNote() {
-  if (!on || !musicOn) return;
+function playCorrectSfx() {
+  if (!on) return;
   const c = ensureCtx();
-  if (!c || c.state !== 'running') return;
-  const freq = BGM_NOTES[bgmStep % BGM_NOTES.length];
-  bgmStep++;
-  const o = c.createOscillator(), g = c.createGain();
-  o.type = 'sine';
-  o.frequency.value = freq;
-  const t = c.currentTime;
-  g.gain.setValueAtTime(0.001, t);
-  g.gain.linearRampToValueAtTime(0.032, t + 0.04);
-  g.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
-  o.connect(g).connect(c.destination);
-  o.start(t);
-  o.stop(t + 0.45);
+  if (!c) return;
+  const now = c.currentTime;
+  [783.99, 1046.5, 1318.51].forEach((freq, idx) => {
+    const osc = c.createOscillator(), gain = c.createGain();
+    osc.type = 'sine';
+    const t = now + idx * 0.065;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.13, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(gain).connect(c.destination);
+    osc.start(t);
+    osc.stop(t + 0.24);
+  });
+}
+
+function playWrongSfx() {
+  if (!on) return;
+  const c = ensureCtx();
+  if (!c) return;
+  const now = c.currentTime;
+  const osc = c.createOscillator(), gain = c.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(300, now);
+  osc.frequency.exponentialRampToValueAtTime(195, now + 0.18);
+  gain.gain.setValueAtTime(0.1, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+  osc.connect(gain).connect(c.destination);
+  osc.start(now);
+  osc.stop(now + 0.22);
 }
 
 function syncMusic() {
-  if (on && musicOn) {
-    if (!bgmTimer) {
-      ensureCtx();
-      bgmTimer = setInterval(playBgmNote, 520);
-    }
-  } else if (bgmTimer) {
-    clearInterval(bgmTimer);
-    bgmTimer = null;
-  }
+  if (on && musicOn) MUSIC.start();
+  else MUSIC.stop();
 }
-
-document.addEventListener('pointerdown', () => {
-  ensureCtx();
-  syncMusic();
-}, { passive: true });
 
 function speech(t) {
   if (!on || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t);
   u.lang = zh ? 'zh-CN' : 'en-US';
-  u.rate = .88;
+  u.rate = .96;
+  u.pitch = 1.2;
+  MUSIC.duck(true);
+  u.onend = u.onerror = () => MUSIC.duck(false);
   speechSynthesis.speak(u);
 }
 
@@ -329,7 +390,7 @@ function hint() {
 
 function guess(i, b) {
   if (busy) return;
-  if (i !== data.key) { tone(260); hint(); return; }
+  if (i !== data.key) { playWrongSfx(); hint(); return; }
   if (game === 0) {
     const h = $('hole'); h.removeAttribute('id'); h.innerHTML = icon(i); h.classList.add('up');
   } else if (game === 1) {
@@ -352,7 +413,7 @@ function win() {
     try { localStorage.setItem('lm-stars', String(totalStars)); } catch {}
     renderTotalStars();
   }
-  tone(760);
+  playCorrectSfx();
   msg.textContent = tr(['All aboard!', 'Perfect balance!', 'You found them!', 'Everyone has the same!', 'All sorted!'], ['出发啦！', '平衡啦！', '找到了！', '大家一样多！', '分好啦！'])[game];
   speech(msg.textContent);
   for (let j = 0; j < 22; j++) {
