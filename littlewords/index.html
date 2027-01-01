@@ -245,19 +245,19 @@ button.stars { cursor: pointer; color: var(--ink); background: #FFF2C7; }
 .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .me-btn { padding: 3px 12px 3px 3px; background: #FFD23F; font-size: .95rem; }
 .me-btn img { width: 34px; height: 34px; border-radius: 50%; display: block; }
-/* phones & iPad mini (<= 820px): title + avatar + share + ⭐ + ⛶ all on one compact row */
+/* phones & iPad mini (<= 820px): keep header clean and never overflow horizontally */
 @media (max-width: 820px) {
-  header { flex-wrap: nowrap; gap: 6px; }
+  header { flex-wrap: wrap; gap: 6px; }
   .title-row { flex-wrap: nowrap; gap: 6px; min-width: 0; }
-  h1 { font-size: clamp(1.02rem, 4.5vw, 1.8rem); white-space: nowrap; }
+  h1 { font-size: clamp(1.15rem, 4.5vw, 1.8rem); white-space: nowrap; }
   h1 .han { margin-left: .2em; }
   .me-btn { padding: 2px; gap: 0; border-radius: 50%; flex: none; }
   .me-btn .me-lbl { display: none; }
   .me-btn img { width: 28px; height: 28px; }
-  header > .row { flex-wrap: nowrap; gap: 6px; width: auto; flex: none; }
-  header > .row > * { flex: 0 0 auto; justify-content: center; padding: 4px 9px; font-size: .95rem; }
-  #fs-label, .share-btn .lbl { display: none; }
-  .stars { font-size: .95rem; padding: 4px 10px; }
+  header > .row { flex-wrap: wrap; gap: 5px; width: auto; flex: 1 1 auto; justify-content: flex-end; }
+  header > .row > * { flex: 0 0 auto; justify-content: center; padding: 4px 8px; font-size: .88rem; }
+  #fs-label, .share-btn .lbl, .home-lww .lbl { display: none; }
+  .stars { font-size: .92rem; padding: 4px 10px; }
 }
 .me-card { gap: 10px; max-height: calc(100vh - 32px); overflow-y: auto; }
 .me-avatar { width: clamp(120px, 38vw, 160px); height: auto; border-radius: 50%; }
@@ -724,7 +724,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
         <h1>Little Words<span class="han">小小词语</span></h1>
       </div>
       <div class="row">
-        <a class="chip fs-btn" href="../" style="text-decoration:none;background:#FFF2C7" aria-label="Back to LittleWeiWei">🏠 <span class="lbl">LittleWeiWei</span></a>
+        <a class="chip fs-btn home-lww" href="../" style="text-decoration:none;background:#FFF2C7" aria-label="Back to LittleWeiWei">🏠 <span class="lbl">LittleWeiWei</span></a>
         <button class="chip fs-btn" id="auth-status-btn" type="button" style="background:#FFFDF7" aria-label="Account status"><span id="auth-status-ico">👤</span> <span class="lbl" id="auth-status-lbl">Sign in</span></button>
         <button class="chip me-btn" id="me-btn" aria-haspopup="dialog" aria-label="Made by Jack"><img src="little-words-img/jack-avatar.png" alt=""><span class="me-lbl"> Made by Jack</span></button>
         <button class="chip fs-btn share-btn" id="share-btn" aria-haspopup="dialog" aria-label="Share"><span data-emo="📤">📤</span> <span class="lbl">Share</span></button>

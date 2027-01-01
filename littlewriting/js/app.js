@@ -753,16 +753,16 @@ loadCurrentItem();
   if (statusBtn) {
     statusBtn.onclick = () => {
       if (currentUser) {
-        if (logoutModal) { document.getElementById('logoutEmail').textContent = currentUser.email; logoutModal.classList.remove('hidden'); }
+        if (logoutModal) { document.getElementById('logoutEmail').textContent = currentUser.email; logoutModal.hidden = false; }
       } else {
-        stepHome.classList.remove('hidden'); stepForm.classList.add('hidden'); stepForm.style.display = '';
-        formMsg.textContent = ''; sync(); modal.classList.remove('hidden');
+        stepHome.hidden = false; stepForm.hidden = true;
+        formMsg.textContent = ''; sync(); modal.hidden = false;
       }
     };
   }
-  if (document.getElementById('logoutCancel')) document.getElementById('logoutCancel').onclick = () => logoutModal.classList.add('hidden');
+  if (document.getElementById('logoutCancel')) document.getElementById('logoutCancel').onclick = () => { logoutModal.hidden = true; };
   if (document.getElementById('logoutConfirm')) document.getElementById('logoutConfirm').onclick = async () => {
-    logoutModal.classList.add('hidden');
+    logoutModal.hidden = true;
     await window.LWWAuth.signOut();
     await syncStatus();
   };
@@ -795,10 +795,8 @@ loadCurrentItem();
   const sync = () => {
     const c = COPY[lang];
     const zhB = document.getElementById('authZh'), enB = document.getElementById('authEn');
-    zhB.style.background = lang === 'zh' ? '#FF8C2B' : 'transparent';
-    zhB.style.color = lang === 'zh' ? '#fff' : '#4A3520';
-    enB.style.background = lang === 'en' ? '#FF8C2B' : 'transparent';
-    enB.style.color = lang === 'en' ? '#fff' : '#4A3520';
+    zhB.classList.toggle('on', lang === 'zh');
+    enB.classList.toggle('on', lang === 'en');
     document.getElementById('authTitle').textContent = c.title;
     document.getElementById('authSub').textContent = c.sub;
     document.getElementById('authGoogleLbl').textContent = c.google;
@@ -816,11 +814,9 @@ loadCurrentItem();
     document.getElementById('authSwitchBtn').textContent = mode === 'login' ? c.swToRegBtn : c.swToLogBtn;
     const sub = document.getElementById('authSubmit');
     sub.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
-    sub.style.background = mode === 'login'
-      ? 'linear-gradient(180deg,#52D068 0%,#2AA844 100%)'
-      : 'linear-gradient(180deg,#4DA6FF 0%,#2278E6 100%)';
+    sub.className = 'lww-big ' + (mode === 'login' ? 'green' : 'blue');
   };
-  const dismiss = () => { modal.classList.add('hidden'); };
+  const dismiss = () => { modal.hidden = true; };
   document.getElementById('authClose').onclick = dismiss;
   document.getElementById('authSkip').onclick = dismiss;
   document.getElementById('authZh').onclick = () => { lang = 'zh'; sync(); };
@@ -831,10 +827,11 @@ loadCurrentItem();
   };
   document.getElementById('authGoogle').onclick = googleAction;
   document.getElementById('authGoogleForm').onclick = googleAction;
-  document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); stepForm.style.display = 'flex'; formMsg.textContent = ''; sync(); };
-  document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); stepForm.style.display = 'flex'; formMsg.textContent = ''; sync(); };
-  document.getElementById('authBack').onclick = () => { stepForm.classList.add('hidden'); stepForm.style.display = ''; stepHome.classList.remove('hidden'); };
+  document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
+  document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
+  document.getElementById('authBack').onclick = () => { stepForm.hidden = true; stepHome.hidden = false; };
   document.getElementById('authSwitchBtn').onclick = () => { mode = mode === 'login' ? 'reg' : 'login'; formMsg.textContent = ''; sync(); };
+  document.getElementById('authFormMsg').textContent = '';
   stepForm.onsubmit = async (e) => {
     e.preventDefault();
     const email = document.getElementById('authEmail').value.trim();
@@ -847,8 +844,8 @@ loadCurrentItem();
     if (res.error) { formMsg.textContent = res.error.message; return; }
     if (mode === 'reg' && (!res.data || !res.data.session)) { formMsg.textContent = COPY[lang].checkMail; return; }
     await syncStatus();
-    modal.classList.add('hidden');
+    modal.hidden = true;
   };
   sync();
-  if (!currentUser) modal.classList.remove('hidden');
+  if (!currentUser) modal.hidden = false;
 })();

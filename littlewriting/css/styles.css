@@ -1010,6 +1010,8 @@ html, body {
   .brand-icon {
     font-size: 1.2rem;
   }
+  .brand a { width: 28px !important; height: 28px !important; font-size: .95rem !important; }
+  #authStatusBtn { padding: 3px 6px !important; font-size: .78rem !important; max-width: 82px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
   .top-actions {
     gap: 4px;
