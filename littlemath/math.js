@@ -189,8 +189,8 @@ const art = (s, cls = '') => '<svg class="' + cls + '" viewBox="0 0 160 150" str
 const scale = art('<path fill="#ffb443" d="M79 80l33 54H47Z"/><path stroke-width="13" d="M14 89h132"/><circle cx="80" cy="92" r="10" fill="#fff"/><rect x="14" y="42" width="46" height="40" rx="9" fill="#ff7767"/><circle cx="122" cy="58" r="24" fill="#49c6b2"/><path d="M30 61h1m12 0h1m70-4h1m14 0h1"/>');
 const gift = imgTag('gift-box', 'box');
 const locoImg = '<img id="engine" src="img/train-engine.png" alt="" draggable="false">';
-const pictures = [imgTag('train-engine', 'tile-img'), scale, imgTag('gift-box', 'tile-img'), imgTag('cat', 'tile-img'), imgTag('basket', 'tile-img')];
-const names = () => tr(['Pattern Train', 'Balance It', 'Mystery Box', 'Share Fruit', 'Sort It'], ['规律小火车', '平衡跷跷板', '神秘礼盒', '分水果', '分类小篮子']);
+const pictures = [imgTag('train-engine', 'tile-img'), scale, imgTag('gift-box', 'tile-img'), imgTag('cat', 'tile-img')];
+const names = () => tr(['Pattern Train', 'Balance It', 'Mystery Box', 'Share Fruit'], ['规律小火车', '平衡跷跷板', '神秘礼盒', '分水果']);
 const levels = () => tr(['Easy', 'Medium', 'Hard'], ['简单', '中等', '困难']);
 const fruits = () => tr(['Apple', 'Banana', 'Strawberry', 'Orange', 'Ball'], ['苹果', '香蕉', '草莓', '橙子', '彩球']);
 const fruitPlural = () => tr(['apples', 'bananas', 'strawberries', 'oranges', 'balls'], ['个苹果', '根香蕉', '颗草莓', '个橙子', '个彩球']);
@@ -220,7 +220,7 @@ function home() {
   clear();
   game = -1;
   setup();
-  menu.innerHTML = '<div id="brand"><img id="logo" src="kitten.png" alt=""><h1>Little Math<span>小小数学</span></h1></div><div id="levels">' + levels().map((v, i) => '<button aria-pressed="' + (i === level) + '" class="' + (i === level ? 'picked' : '') + '">' + v + '</button>').join('') + '</div><div id="tiles">' + names().map((v, i) => '<button class="tile"><div class="art" style="--bg:' + ['#a6e4ff', '#a7ecd3', '#ffdf80', '#ffcbb6', '#d4c6ff'][i] + '">' + pictures[i] + '</div>' + v + '</button>').join('') + '</div>';
+  menu.innerHTML = '<div id="brand"><img id="logo" src="kitten.png" alt=""><h1>Little Math<span>小小数学</span></h1></div><div id="levels">' + levels().map((v, i) => '<button aria-pressed="' + (i === level) + '" class="' + (i === level ? 'picked' : '') + '">' + v + '</button>').join('') + '</div><div id="tiles">' + names().map((v, i) => '<button class="tile"><div class="art" style="--bg:' + ['#a6e4ff', '#a7ecd3', '#ffdf80', '#ffcbb6'][i] + '">' + pictures[i] + '</div>' + v + '</button>').join('') + '</div>';
   Array.from($('levels').children).forEach((b, i) => b.onclick = () => { level = i; save(); tone(430 + i * 85); home(); });
   Array.from($('tiles').children).forEach((b, i) => b.onclick = () => { game = i; offset = Math.floor(Math.random() * 4); start(); });
 }
@@ -246,13 +246,10 @@ function round() {
   } else if (game === 2) {
     const total = [3, 5, 7][level] + n, key = 1 + r % Math.min(total - 1, 2 + level);
     data = { total, key, item: (n + offset + 2) % ITEMS.length, options: shuffle([key, ...shuffle(Array.from({ length: total - 1 }, (_, i) => i + 1).filter(x => x !== key)).slice(0, level + 1)]) };
-  } else if (game === 3) {
+  } else {
     const pets = 2 + level, each = 1 + ((n + offset) % (2 + level));
     const petOrder = shuffle(PETS.slice()).slice(0, pets);
     data = { pets, each, item: (n + offset + 1) % ITEMS.length, petOrder, counts: Array(pets).fill(0) };
-  } else {
-    const size = level === 2 ? 3 : 2;
-    data = { options: shuffle(Array.from({ length: size }, (_, i) => i)), items: shuffle(Array.from({ length: 3 + level }, (_, i) => i % size)) };
   }
   draw();
 }
@@ -313,29 +310,60 @@ function draw() {
     board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack>' + repeat(d.total - d.key, icon(d.item)) + '<b>' + (d.total - d.key) + '</b></div><strong>+</strong>' + gift;
     msg.textContent = tr(d.total + ' ' + fruitPlural()[d.item] + ' in all', '一共有 ' + d.total + ' ' + fruitPlural()[d.item]);
     buttons(d.options, String, String, guess);
-  } else if (game === 3) {
+  } else {
     prompt(tr('Share equally', '大家一样多'));
     const petNames = { cat: tr('Cat', '猫'), bunny: tr('Bunny', '兔子'), bear: tr('Bear', '小熊'), panda: tr('Panda', '熊猫') };
+    const leftCount = d.pets * d.each - step;
+    const giveTo = (i) => {
+      if (busy) return;
+      if (d.counts[i] >= d.each) { hint(); return; }
+      d.counts[i]++; step++; tone(430 + i * 95); draw(); board.children[i].classList.add('pop');
+      if (step === d.pets * d.each) win();
+    };
     board.innerHTML = d.counts.map((v, i) => '<div class=pet>' + imgTag(d.petOrder[i], 'pet-img') + '<em>' + v + '</em>' + repeat(v, icon(d.item)) + '</div>').join('');
-    msg.textContent = tr('Tap a friend to share', '点小动物分一分') + ' · ' + (d.pets * d.each - step) + tr(' left', ' 个待分');
-    choices.innerHTML = '<div class="apples">' + repeat(d.pets * d.each - step, icon(d.item)) + '</div>';
+    msg.textContent = tr('Tap or drag to share with friends', '点一点，或拖给小动物分一分');
+    choices.innerHTML = '<div class="share-tray"><div class="share-count">' + tr('Left: ', '还剩 ') + leftCount + tr('', ' 个') + '</div><div class="apples">' + repeat(leftCount, icon(d.item)) + '</div></div>';
     Array.from(board.children).forEach((p, i) => {
       p.tabIndex = 0; p.role = 'button'; p.style.cursor = 'pointer';
       p.setAttribute('aria-label', petNames[d.petOrder[i]] + ' ' + d.counts[i]);
       p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } };
-      p.onclick = () => {
-        if (busy) return;
-        if (d.counts[i] >= d.each) { hint(); return; }
-        d.counts[i]++; step++; tone(430 + i * 95); draw(); board.children[i].classList.add('pop');
-        if (step === d.pets * d.each) win();
+      p.onclick = () => giveTo(i);
+    });
+    Array.from(choices.querySelectorAll('.apples .lm-ico')).forEach(el => {
+      el.onpointerdown = e => {
+        if (busy || drag) return;
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        const clone = el.cloneNode(true);
+        clone.classList.add('fly'); clone.style.width = '56px'; clone.style.height = '56px'; clone.style.visibility = 'hidden';
+        document.body.append(clone);
+        drag = { el: clone, x: e.clientX, y: e.clientY, b: el };
+      };
+      el.onpointermove = e => {
+        if (drag?.b !== el) return;
+        Object.assign(drag.el.style, { visibility: 'visible', left: e.clientX - 28 + 'px', top: e.clientY - 28 + 'px' });
+        Array.from(board.children).forEach(p => {
+          const r = p.getBoundingClientRect();
+          p.classList.toggle('drop-hot', e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
+        });
+      };
+      el.onpointercancel = () => {
+        Array.from(board.children).forEach(p => p.classList.remove('drop-hot'));
+        drag?.el.remove(); drag = null;
+      };
+      el.onpointerup = e => {
+        if (drag?.b !== el) return;
+        const tap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 16;
+        let hit = -1;
+        Array.from(board.children).forEach((p, idx) => {
+          const r = p.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) hit = idx;
+        });
+        el.onpointercancel();
+        if (hit >= 0) giveTo(hit);
+        else if (tap) giveTo(d.counts.indexOf(Math.min(...d.counts)));
       };
     });
-  } else {
-    prompt(level ? tr('Match the shape', '找相同的形状') : tr('Match the colour', '找相同的颜色'));
-    d.key = d.items[step]; board.innerHTML = sortItem(d.key, false);
-    msg.textContent = tr('Tap the matching basket', '点对应的篮子') + ' · ' + (step + 1) + ' / ' + d.items.length;
-    buttons(d.options, i => sortItem(i, true), i => (level ? tr(['Circle', 'Square', 'Triangle'], ['圆形', '正方形', '三角形']) : tr(['Red', 'Blue'], ['红色', '蓝色']))[i], guess);
-    Array.from(choices.children).forEach(b => b.className = 'bin');
   }
 }
 
@@ -381,7 +409,7 @@ function replay() {
 function hint() {
   if (busy || n === 4) return;
   if (!game) { replay(); return; }
-  const t = tr(['', 'Count up from the smaller number', 'Count from the visible ones to the total', 'Give one to the friend with the fewest', level ? 'Look at the outline' : 'Look at the colour'], ['', '从小的数往上数', '从看得见的数到总数', '先给最少的小动物', level ? '看看轮廓' : '看看颜色'])[game];
+  const t = tr(['', 'Count up from the smaller number', 'Count from the visible ones to the total', 'Give one to the friend with the fewest'], ['', '从小的数往上数', '从看得见的数到总数', '先给最少的小动物'])[game];
   msg.textContent = t; speech(t);
   const b = game === 3 ? board.children[data.counts.indexOf(Math.min(...data.counts))] : choices.children[data.options.indexOf(data.key)];
   b.classList.add('assist'); later(() => b.classList.remove('assist'), 1700);
@@ -396,9 +424,6 @@ function guess(i, b) {
     $('beam').classList.add('flat'); $('beam').lastChild.innerHTML = $('beam').firstChild.innerHTML;
   } else if (game === 2) {
     board.lastChild.outerHTML = '<div class="stack pop">' + repeat(i, icon(data.item)) + '<b>' + i + '</b></div>';
-  } else if (game === 4) {
-    b.classList.add('pop'); tone(570); step++;
-    if (step < data.items.length) { busy = true; later(draw, 430); return; }
   }
   win();
 }
@@ -413,7 +438,7 @@ function win() {
     renderTotalStars();
   }
   playCorrectSfx();
-  msg.textContent = tr(['All aboard!', 'Perfect balance!', 'You found them!', 'Everyone has the same!', 'All sorted!'], ['出发啦！', '平衡啦！', '找到了！', '大家一样多！', '分好啦！'])[game];
+  msg.textContent = tr(['All aboard!', 'Perfect balance!', 'You found them!', 'Everyone has the same!'], ['出发啦！', '平衡啦！', '找到了！', '大家一样多！'])[game];
   speech(msg.textContent);
   for (let j = 0; j < 22; j++) {
     const p = document.createElement('span');
@@ -435,6 +460,27 @@ $('hint').onclick = hint;
 $('lang').onclick = () => { if (!busy) { zh = !zh; save(); game < 0 ? home() : draw(); } };
 $('sound').onclick = () => { on = !on; save(); setup(); window.speechSynthesis?.cancel(); tone(620); };
 if ($('music-toggle')) $('music-toggle').onclick = () => { musicOn = !musicOn; save(); setup(); };
+
+const starModal = $('star-modal');
+if ($('star-pill') && starModal) {
+  $('star-pill').onclick = () => {
+    $('star-modal-count').textContent = String(totalStars);
+    $('star-modal-title').innerHTML = '⭐ <span id="star-modal-count">' + totalStars + '</span> ' + tr('Stars', '颗星星');
+    $('star-modal-sub').textContent = tr('Reset all collected stars on this device?', '要清零这台设备上的星星记录吗？');
+    $('star-modal-confirm').hidden = true;
+    starModal.hidden = false;
+  };
+  $('star-modal-close').onclick = () => { starModal.hidden = true; };
+  $('star-reset-ask').onclick = () => { $('star-modal-confirm').hidden = false; };
+  $('star-reset-no').onclick = () => { $('star-modal-confirm').hidden = true; };
+  $('star-reset-yes').onclick = () => {
+    totalStars = 0;
+    try { localStorage.setItem('lm-stars', '0'); } catch {}
+    renderTotalStars();
+    $('star-modal-confirm').hidden = true;
+    starModal.hidden = true;
+  };
+}
 
 home();
 })();

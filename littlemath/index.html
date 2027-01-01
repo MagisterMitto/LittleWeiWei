@@ -24,7 +24,7 @@
     </div>
     <div class="lww-nav-right">
       <button class="lww-pill" id="auth-status-btn" type="button" title="Account status"><span id="auth-status-ico">👤</span> <span id="auth-status-lbl">Sign in</span></button>
-      <span class="lww-pill stars" id="star-pill" title="Total stars earned">⭐ <span id="star-count">0</span></span>
+      <button class="lww-pill stars" id="star-pill" type="button" title="Total stars earned (tap to reset)">⭐ <span id="star-count">0</span></button>
       <button class="lww-pill" id="music-toggle" type="button" aria-pressed="true" title="Music">🎵</button>
       <button class="lww-pill" id="lang" type="button">中文</button>
       <button class="lww-pill" id="sound" type="button" aria-label="Sound">🔊</button>
@@ -146,6 +146,22 @@
         <button type="button" id="auth-switch-btn" style="background:none;border:0;box-shadow:none;padding:0;font:inherit;font-weight:800;color:#2E90D9;text-decoration:underline">免费创建新账号</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Reset Stars Modal (like Little Words) -->
+<div class="auth-modal" id="star-modal" hidden role="dialog" aria-modal="true" aria-labelledby="star-modal-title">
+  <div class="auth-card" style="max-width:340px">
+    <h3 id="star-modal-title" style="margin-bottom:6px">⭐ <span id="star-modal-count">0</span> Stars</h3>
+    <p class="auth-sub" id="star-modal-sub" style="margin-bottom:16px">Reset all collected stars on this device?</p>
+    <div id="star-modal-btns" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button type="button" id="star-reset-ask" class="lww-pill" style="background:#FFE066;padding:8px 18px">↺ Reset / 清零</button>
+      <button type="button" id="star-modal-close" class="lww-pill" style="background:#EEE;padding:8px 18px">✕ Close</button>
+    </div>
+    <div id="star-modal-confirm" hidden style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+      <button type="button" id="star-reset-yes" class="lww-pill" style="background:#E53935;color:#fff;border-color:#B71C1C;padding:8px 18px">Yes, reset</button>
+      <button type="button" id="star-reset-no" class="lww-pill" style="background:#EEE;padding:8px 18px">Keep them</button>
+    </div>
   </div>
 </div>
 
