@@ -132,10 +132,11 @@ footer button:first-child,#choices .next{background:#ffda63;width:auto;aspect-ra
 .pet:active{transform:translateY(3px)}
 .pet-head{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;flex:none}
 .pet .pet-img{display:block;width:clamp(46px,9.5vw,82px);height:clamp(46px,9.5vw,82px);object-fit:contain;flex:none}
-.pet-items{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:5px;width:100%}
+.pet-items{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;width:100%}
 .pet-items:empty{display:none}
-#board .pet svg,#board .pet .lm-ico{width:clamp(44px,11vw,94px);height:clamp(44px,11vw,94px)}
-#board:has(.pet:nth-child(3)) .pet .lm-ico{width:clamp(38px,9.5vw,82px);height:clamp(38px,9.5vw,82px)}
+#board .pet svg,#board .pet .lm-ico{width:clamp(44px,min(11vw,10vh),88px);height:clamp(44px,min(11vw,10vh),88px)}
+#board .pet .pet-items:has(> :nth-child(3)) .lm-ico{width:clamp(32px,min(8.5vw,7.5vh),68px);height:clamp(32px,min(8.5vw,7.5vh),68px)}
+#board .pet .pet-items:has(> :nth-child(4)) .lm-ico{width:clamp(28px,min(7.5vw,6vh),54px);height:clamp(28px,min(7.5vw,6vh),54px)}
 .pet em{display:block;font-style:normal;font-size:clamp(22px,4.5vw,34px);font-weight:950;color:#1479ba;line-height:1}
 #board .big{width:min(35vw,167px)}
 #board strong{font-size:clamp(34px,6.8vw,72px);font-weight:950;line-height:1;display:inline-flex;align-items:center;justify-content:center}
@@ -219,11 +220,13 @@ footer button:first-child,#choices .next{background:#ffda63;width:auto;aspect-ra
   .animal-pics img{width:clamp(54px,16vh,96px);height:clamp(54px,16vh,96px)}
   .animal-pics:has(> :only-child) img{width:clamp(70px,21vh,120px);height:clamp(70px,21vh,120px)}
   .pet{min-height:78px;padding:4px}
-  .pet .pet-img{width:clamp(40px,12vh,64px);height:clamp(40px,12vh,64px)}
+  .pet .pet-img{width:clamp(36px,10vh,58px);height:clamp(36px,10vh,58px)}
+  #board .pet .lm-ico{width:clamp(28px,8vh,48px);height:clamp(28px,8vh,48px)}
+  #board .pet .pet-items:has(> :nth-child(3)) .lm-ico{width:clamp(22px,6vh,36px);height:clamp(22px,6vh,36px)}
   .bottom{padding:6px 4px 8px}
   #msg{margin-bottom:4px;font-size:clamp(15px,3.2vh,20px)}
   #choices button:not(.next){width:clamp(60px,min(14vw,15vh),96px);font-size:clamp(22px,5vh,38px)}
-  #choices .apples .lm-ico{width:clamp(32px,9vh,48px);height:clamp(32px,9vh,48px)}
+  .tray-fruit{width:clamp(36px,10vh,54px);height:clamp(36px,10vh,54px)}
   footer{margin:4px auto 2px;gap:8px}
   footer button,footer button:first-child,.back-btn{padding:6px 12px;font-size:14px}
 }
