@@ -79,9 +79,24 @@
     if (sb) await sb.auth.signOut();
   }
 
+  async function resetPassword(email) {
+    const sb = getClient();
+    if (!sb) return { error: { message: 'Supabase not configured.' } };
+    return sb.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + '/'
+    });
+  }
+
+  async function updateProfile(meta) {
+    const sb = getClient();
+    try { localStorage.setItem('lww-profile', JSON.stringify(meta)); } catch {}
+    if (!sb) return { data: null, error: null };
+    return sb.auth.updateUser({ data: meta });
+  }
+
   function isConfigured() {
     return !!getClient();
   }
 
-  window.LWWAuth = { getUser, signInWithGoogle, signInEmail, signUpEmail, signOut, isConfigured };
+  window.LWWAuth = { getUser, signInWithGoogle, signInEmail, signUpEmail, signOut, resetPassword, updateProfile, isConfigured };
 })();
