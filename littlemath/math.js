@@ -2,8 +2,21 @@
 const $ = id => document.getElementById(id), line = $('line'), choices = $('choices'), msg = $('msg');
 const ITEMS = ['apple', 'banana', 'strawberry', 'orange', 'ball'];
 const PETS = ['cat', 'bunny', 'bear', 'panda'];
+const ANIMALS = [
+  { id: 'cat',     zh: '小猫', en: 'Cat',     legs: 4, ears: 2, wings: 0 },
+  { id: 'dog',     zh: '小狗', en: 'Dog',     legs: 4, ears: 2, wings: 0 },
+  { id: 'chicken', zh: '小鸡', en: 'Chicken', legs: 2, ears: 0, wings: 2 },
+  { id: 'duck',    zh: '小鸭', en: 'Duck',    legs: 2, ears: 0, wings: 2 },
+  { id: 'cow',     zh: '小牛', en: 'Cow',     legs: 4, ears: 2, wings: 0 },
+  { id: 'sheep',   zh: '小羊', en: 'Sheep',   legs: 4, ears: 2, wings: 0 },
+  { id: 'pig',     zh: '小猪', en: 'Pig',     legs: 4, ears: 2, wings: 0 },
+  { id: 'rabbit',  zh: '兔子', en: 'Rabbit',  legs: 4, ears: 2, wings: 0 },
+  { id: 'bird',    zh: '小鸟', en: 'Bird',    legs: 2, ears: 0, wings: 2 },
+  { id: 'fish',    zh: '小鱼', en: 'Fish',    legs: 0, ears: 0, wings: 0 }
+];
 const icon = i => '<img class="lm-ico" src="img/' + ITEMS[i] + '.png" alt="" draggable="false">';
 const imgTag = (name, cls = '', w = '') => '<img class="' + cls + '" src="img/' + name + '.png" alt="" draggable="false"' + (w ? ' style="width:' + w + '"' : '') + '>';
+const animalImg = (id) => '<img src="img/animals/' + id + '.png" alt="" draggable="false">';
 const gridItems = (x, itemIdx) => {
   const cols = x <= 3 ? x : Math.ceil(x / 2);
   return '<div class="item-grid" style="--cols:' + cols + '">' + repeat(x, icon(itemIdx)) + '</div>';
@@ -193,8 +206,8 @@ const art = (s, cls = '') => '<svg class="' + cls + '" viewBox="0 0 160 150" str
 const scale = art('<path fill="#ffb443" d="M79 80l33 54H47Z"/><path stroke-width="13" d="M14 89h132"/><circle cx="80" cy="92" r="10" fill="#fff"/><rect x="14" y="42" width="46" height="40" rx="9" fill="#ff7767"/><circle cx="122" cy="58" r="24" fill="#49c6b2"/><path d="M30 61h1m12 0h1m70-4h1m14 0h1"/>');
 const gift = imgTag('gift-box', 'box');
 const locoImg = '<img id="engine" src="img/train-engine.png" alt="" draggable="false">';
-const pictures = [imgTag('train-engine', 'tile-img'), scale, imgTag('gift-box', 'tile-img'), imgTag('cat', 'tile-img')];
-const names = () => tr(['Pattern Train', 'Balance It', 'Mystery Box', 'Share Fruit'], ['规律小火车', '平衡跷跷板', '神秘礼盒', '分水果']);
+const pictures = [imgTag('train-engine', 'tile-img'), scale, imgTag('gift-box', 'tile-img'), imgTag('cat', 'tile-img'), '<img class="tile-img" src="img/animals/cat.png" alt="" draggable="false">'];
+const names = () => tr(['Pattern Train', 'Balance It', 'Mystery Box', 'Share Fruit', 'Animal Math'], ['规律小火车', '平衡跷跷板', '神秘礼盒', '分水果', '动物数学']);
 const levels = () => tr(['Easy', 'Medium', 'Hard'], ['简单', '中等', '困难']);
 const fruits = () => tr(['Apple', 'Banana', 'Strawberry', 'Orange', 'Ball'], ['苹果', '香蕉', '草莓', '橙子', '彩球']);
 const fruitPlural = () => tr(['apples', 'bananas', 'strawberries', 'oranges', 'balls'], ['个苹果', '根香蕉', '颗草莓', '个橙子', '个彩球']);
@@ -224,14 +237,14 @@ function home() {
   clear();
   game = -1;
   setup();
-  menu.innerHTML = '<div id="brand"><img id="logo" src="icon.png" alt=""><h1>Little Math<span>小小数学</span></h1></div><div id="levels">' + levels().map((v, i) => '<button aria-pressed="' + (i === level) + '" class="' + (i === level ? 'picked' : '') + '">' + v + '</button>').join('') + '</div><div id="tiles">' + names().map((v, i) => '<button class="tile"><div class="art" style="--bg:' + ['#a6e4ff', '#a7ecd3', '#ffdf80', '#ffcbb6'][i] + '">' + pictures[i] + '</div>' + v + '</button>').join('') + '</div>';
+  menu.innerHTML = '<div id="brand"><img id="logo" src="icon.png" alt=""><h1>Little Math<span>小小数学</span></h1></div><div id="levels">' + levels().map((v, i) => '<button aria-pressed="' + (i === level) + '" class="' + (i === level ? 'picked' : '') + '">' + v + '</button>').join('') + '</div><div id="tiles">' + names().map((v, i) => '<button class="tile"><div class="art" style="--bg:' + ['#a6e4ff', '#a7ecd3', '#ffdf80', '#ffcbb6', '#d4c6ff'][i] + '">' + pictures[i] + '</div>' + v + '</button>').join('') + '</div>';
   Array.from($('levels').children).forEach((b, i) => b.onclick = () => { level = i; save(); tone(430 + i * 85); home(); });
   Array.from($('tiles').children).forEach((b, i) => b.onclick = () => { game = i; offset = Math.floor(Math.random() * 4); start(); });
 }
 
 const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const repeat = (k, html) => html.repeat(k);
-const picks = k => shuffle([k, ...shuffle([k - 1, k + 1, k + 2, k - 2].filter(x => x > 0)).slice(0, level + 1)]);
+const picks = k => shuffle([k, ...shuffle([k - 2, k - 1, k + 1, k + 2, k + 3].filter(x => x >= 0 && x !== k)).slice(0, Math.min(3, level + 2))]);
 
 function start() { n = 0; round(); }
 
@@ -250,10 +263,50 @@ function round() {
   } else if (game === 2) {
     const total = [3, 5, 7][level] + n, key = 1 + r % Math.min(total - 1, 2 + level);
     data = { total, key, item: (n + offset + 2) % ITEMS.length, options: shuffle([key, ...shuffle(Array.from({ length: total - 1 }, (_, i) => i + 1).filter(x => x !== key)).slice(0, level + 1)]) };
-  } else {
+  } else if (game === 3) {
     const pets = 2 + level, each = 1 + ((n + offset) % (2 + level));
     const petOrder = shuffle(PETS.slice()).slice(0, pets);
     data = { pets, each, item: (n + offset + 1) % ITEMS.length, petOrder, counts: Array(pets).fill(0) };
+  } else {
+    const modes = ['legs', 'ears', 'legs', 'add'];
+    const mode = modes[(n + offset) % modes.length];
+    let groups = [], key = 0;
+    if (mode === 'legs') {
+      const pool = shuffle(ANIMALS.slice());
+      if (level === 0) {
+        const a = pool[0];
+        groups = [{ a, count: 1 }];
+        key = a.legs;
+      } else if (level === 1) {
+        const a = pool.find(x => x.legs > 0), b = pool.find(x => x.id !== a.id);
+        groups = [{ a, count: 1 }, { a: b, count: 1 }];
+        key = a.legs + b.legs;
+      } else {
+        const a = pool.find(x => x.legs === 4), b = pool.find(x => x.legs === 2);
+        const c1 = 1 + (n % 2), c2 = 1 + ((n + 1) % 2);
+        groups = [{ a, count: c1 }, { a: b, count: c2 }];
+        key = a.legs * c1 + b.legs * c2;
+      }
+    } else if (mode === 'ears') {
+      const useWings = (n + offset) % 2 === 1;
+      const pool = shuffle(ANIMALS.filter(x => useWings ? x.wings > 0 : x.ears > 0));
+      const a = pool[0], c1 = level === 0 ? 1 : (1 + (n % 2));
+      if (level === 2 && pool[1]) {
+        groups = [{ a, count: 1 }, { a: pool[1], count: 2 }];
+        key = (useWings ? a.wings : a.ears) + (useWings ? pool[1].wings : pool[1].ears) * 2;
+      } else {
+        groups = [{ a, count: c1 }];
+        key = (useWings ? a.wings : a.ears) * c1;
+      }
+      data = { mode: useWings ? 'wings' : 'ears', groups, key, options: picks(key) };
+      draw(); return;
+    } else {
+      const pool = shuffle(ANIMALS.slice());
+      const c1 = 1 + (n % (level + 2)), c2 = 1 + ((n + offset) % 2);
+      groups = [{ a: pool[0], count: c1 }, { a: pool[1], count: c2 }];
+      key = c1 + c2;
+    }
+    data = { mode, groups, key, options: picks(key) };
   }
   draw();
 }
@@ -322,7 +375,7 @@ function draw() {
     board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack>' + gridItems(d.total - d.key, d.item) + '<b>' + (d.total - d.key) + '</b></div><strong>+</strong>' + gift;
     msg.textContent = tr(d.total + ' ' + fruitPlural()[d.item] + ' in all', '一共有 ' + d.total + ' ' + fruitPlural()[d.item]);
     buttons(d.options, String, String, guess);
-  } else {
+  } else if (game === 3) {
     prompt(tr('Share equally', '大家一样多'));
     const petNames = { cat: tr('Cat', '猫'), bunny: tr('Bunny', '兔子'), bear: tr('Bear', '小熊'), panda: tr('Panda', '熊猫') };
     const leftCount = d.pets * d.each - step;
@@ -376,6 +429,21 @@ function draw() {
         else if (tap) giveTo(d.counts.indexOf(Math.min(...d.counts)));
       };
     });
+  } else {
+    const qMap = {
+      legs: tr('How many legs in all?', '一共有几条腿？'),
+      ears: tr('How many ears in all?', '一共有几只耳朵？'),
+      wings: tr('How many wings in all?', '一共有几只翅膀？'),
+      add: tr('How many animals in all?', '一共有几只小动物？')
+    };
+    prompt(qMap[d.mode]);
+    const renderGrp = g => {
+      const name = tr(g.a.en, g.a.zh);
+      return '<div class="animal-grp"><div class="animal-pics">' + repeat(g.count, animalImg(g.a.id)) + '</div><div class="animal-lbl">' + g.count + ' × ' + name + '</div><div class="animal-dots" data-hint></div></div>';
+    };
+    board.innerHTML = '<div class="animal-eq">' + d.groups.map(renderGrp).join('<strong>+</strong>') + '</div>';
+    msg.textContent = tr('Count carefully and tap the number', '仔细数一数，点出正确的数字');
+    buttons(d.options, String, String, guess);
   }
 }
 
@@ -421,8 +489,17 @@ function replay() {
 function hint() {
   if (busy || n === 4) return;
   if (!game) { replay(); return; }
-  const t = tr(['', 'Count up from the smaller number', 'Count from the visible ones to the total', 'Give one to the friend with the fewest'], ['', '从小的数往上数', '从看得见的数到总数', '先给最少的小动物'])[game];
+  const t = tr(['', 'Count up from the smaller number', 'Count from the visible ones to the total', 'Give one to the friend with the fewest', 'Count the dots on each animal!'], ['', '从小的数往上数', '从看得见的数到总数', '先给最少的小动物', '数一数每只动物的小脚印！'])[game];
   msg.textContent = t; speech(t);
+  if (game === 4) {
+    Array.from(board.querySelectorAll('.animal-grp')).forEach((el, idx) => {
+      const g = data.groups[idx];
+      const per = data.mode === 'legs' ? g.a.legs : data.mode === 'ears' ? g.a.ears : data.mode === 'wings' ? g.a.wings : 1;
+      const dot = data.mode === 'legs' ? '🐾' : data.mode === 'ears' ? '👂' : data.mode === 'wings' ? '🪽' : '⭐';
+      const hintEl = el.querySelector('[data-hint]');
+      if (hintEl) hintEl.textContent = per === 0 ? '0' : (dot.repeat(per) + ' × ' + g.count);
+    });
+  }
   const b = game === 3 ? board.children[data.counts.indexOf(Math.min(...data.counts))] : choices.children[data.options.indexOf(data.key)];
   b.classList.add('assist'); later(() => b.classList.remove('assist'), 1700);
 }
@@ -450,7 +527,7 @@ function win() {
     renderTotalStars();
   }
   playCorrectSfx();
-  msg.textContent = tr(['All aboard!', 'Perfect balance!', 'You found them!', 'Everyone has the same!'], ['出发啦！', '平衡啦！', '找到了！', '大家一样多！'])[game];
+  msg.textContent = tr(['All aboard!', 'Perfect balance!', 'You found them!', 'Everyone has the same!', 'Super counter!'], ['出发啦！', '平衡啦！', '找到了！', '大家一样多！', '数得真准！'])[game];
   speech(msg.textContent);
   for (let j = 0; j < 22; j++) {
     const p = document.createElement('span');

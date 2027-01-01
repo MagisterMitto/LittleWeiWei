@@ -359,11 +359,15 @@
     gap: 20px;
   }
 
-  /* Big Featured Live Apps (2 columns on all screens) */
+  /* Big Featured Live Apps (3 columns on desktop/tablet, 2 columns on mobile) */
   .apps-live {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 720px) {
+    .apps-live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .apps-live .app-card:nth-child(3) { grid-column: 1 / -1; }
   }
 
   .app-card {
@@ -621,16 +625,17 @@
         <h2>Little Writing<span class="han">小小书写</span></h2>
         <span class="btn">▶ Play</span>
       </a>
+
+      <a class="app-card" href="./littlemath/">
+        <div class="app-ico">
+          <img src="./littlemath/icon.png" alt="Little Math">
+        </div>
+        <h2>Little Math<span class="han">小小数学</span></h2>
+        <span class="btn">▶ Play</span>
+      </a>
     </div>
 
-    <div class="apps-soon">
-      <a class="soon-card" href="./littlemath/" style="border-style:solid;border-color:var(--snorlax-blue);background:#fff">
-        <div class="soon-ico tm" aria-hidden="true" style="padding:0;overflow:hidden;border-radius:14px">
-          <img src="./littlemath/icon.png" alt="Little Math" style="width:100%;height:100%;object-fit:cover;display:block">
-        </div>
-        <span class="soon-title">Little Math 小小数学</span>
-        <span class="soon-pill" style="background:var(--snorlax-blue);color:#fff;border-color:var(--snorlax-blue)">▶ Play</span>
-      </a>
+    <div class="apps-soon" style="grid-template-columns:minmax(0,1fr)">
 
       <button class="soon-card" type="button" data-soon="WeiWei Story">
         <div class="soon-ico tk" aria-hidden="true">
