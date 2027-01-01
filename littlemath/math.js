@@ -4,6 +4,10 @@ const ITEMS = ['apple', 'banana', 'strawberry', 'orange', 'ball'];
 const PETS = ['cat', 'bunny', 'bear', 'panda'];
 const icon = i => '<img class="lm-ico" src="img/' + ITEMS[i] + '.png" alt="" draggable="false">';
 const imgTag = (name, cls = '', w = '') => '<img class="' + cls + '" src="img/' + name + '.png" alt="" draggable="false"' + (w ? ' style="width:' + w + '"' : '') + '>';
+const gridItems = (x, itemIdx) => {
+  const cols = x <= 3 ? x : Math.ceil(x / 2);
+  return '<div class="item-grid" style="--cols:' + cols + '">' + repeat(x, icon(itemIdx)) + '</div>';
+};
 
 let zh = false, on = true, musicOn = true, n = 0, busy = false, roundWon = false, seq, ctx, timers = [], drag, offset = 0;
 
@@ -220,7 +224,7 @@ function home() {
   clear();
   game = -1;
   setup();
-  menu.innerHTML = '<div id="brand"><img id="logo" src="kitten.png" alt=""><h1>Little Math<span>小小数学</span></h1></div><div id="levels">' + levels().map((v, i) => '<button aria-pressed="' + (i === level) + '" class="' + (i === level ? 'picked' : '') + '">' + v + '</button>').join('') + '</div><div id="tiles">' + names().map((v, i) => '<button class="tile"><div class="art" style="--bg:' + ['#a6e4ff', '#a7ecd3', '#ffdf80', '#ffcbb6'][i] + '">' + pictures[i] + '</div>' + v + '</button>').join('') + '</div>';
+  menu.innerHTML = '<div id="brand"><img id="logo" src="icon.png" alt=""><h1>Little Math<span>小小数学</span></h1></div><div id="levels">' + levels().map((v, i) => '<button aria-pressed="' + (i === level) + '" class="' + (i === level ? 'picked' : '') + '">' + v + '</button>').join('') + '</div><div id="tiles">' + names().map((v, i) => '<button class="tile"><div class="art" style="--bg:' + ['#a6e4ff', '#a7ecd3', '#ffdf80', '#ffcbb6'][i] + '">' + pictures[i] + '</div>' + v + '</button>').join('') + '</div>';
   Array.from($('levels').children).forEach((b, i) => b.onclick = () => { level = i; save(); tone(430 + i * 85); home(); });
   Array.from($('tiles').children).forEach((b, i) => b.onclick = () => { game = i; offset = Math.floor(Math.random() * 4); start(); });
 }
@@ -275,8 +279,16 @@ function buttons(items, html, label, act) {
 
 function draw() {
   clear(); setup(); stars(n);
+  const sl = $('stage-levels');
+  if (sl) {
+    sl.innerHTML = levels().map((v, i) => '<button type="button" aria-pressed="' + (i === level) + '" class="' + (i === level ? 'picked' : '') + '">' + v + '</button>').join('');
+    Array.from(sl.children).forEach((b, i) => b.onclick = () => {
+      if (busy || i === level) return;
+      level = i; save(); tone(430 + i * 85); start();
+    });
+  }
   choices.style.display = '';
-  $('stop').textContent = levels()[level] + '  •  ' + Math.min(4, n + 1) + ' / 4';
+  $('stop').textContent = Math.min(4, n + 1) + ' / 4';
   $('reset').textContent = tr('↻ Start over', '↻ 重新开始');
   $('hint').textContent = game === 0 ? tr('▶ Play pattern', '▶ 听规律') : tr('✦ Hint', '✦ 提示');
   $('hint').hidden = n === 4;
@@ -301,13 +313,13 @@ function draw() {
     Array.from(choices.children).forEach((b, i) => dragFruit(b, d.options[i]));
   } else if (game === 1) {
     prompt(tr('How many more?', '还差几个？'));
-    const pile = x => repeat(x, icon(d.item)) + '<div>' + x + '</div>';
+    const pile = x => gridItems(x, d.item) + '<div>' + x + '</div>';
     board.innerHTML = '<div id=pivot></div><div id=beam><div>' + pile(d.left) + '</div><div>' + pile(d.left - d.key) + '</div></div>';
     msg.textContent = tr('Add ' + fruitPlural()[d.item] + ' to balance the seesaw', '右边添几' + fruitPlural()[d.item] + '才能平衡？');
     buttons(d.options, String, String, guess);
   } else if (game === 2) {
     prompt(tr('How many are hiding?', '藏了几个？'));
-    board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack>' + repeat(d.total - d.key, icon(d.item)) + '<b>' + (d.total - d.key) + '</b></div><strong>+</strong>' + gift;
+    board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack>' + gridItems(d.total - d.key, d.item) + '<b>' + (d.total - d.key) + '</b></div><strong>+</strong>' + gift;
     msg.textContent = tr(d.total + ' ' + fruitPlural()[d.item] + ' in all', '一共有 ' + d.total + ' ' + fruitPlural()[d.item]);
     buttons(d.options, String, String, guess);
   } else {
@@ -423,7 +435,7 @@ function guess(i, b) {
   } else if (game === 1) {
     $('beam').classList.add('flat'); $('beam').lastChild.innerHTML = $('beam').firstChild.innerHTML;
   } else if (game === 2) {
-    board.lastChild.outerHTML = '<div class="stack pop">' + repeat(i, icon(data.item)) + '<b>' + i + '</b></div>';
+    board.lastChild.outerHTML = '<div class="stack pop">' + gridItems(i, data.item) + '<b>' + i + '</b></div>';
   }
   win();
 }
