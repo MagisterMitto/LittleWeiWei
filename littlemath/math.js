@@ -482,7 +482,7 @@ function draw() {
       d.counts[i]++; step++; tone(430 + i * 95); draw(); board.children[i].classList.add('pop');
       if (step === d.pets * d.each) win();
     };
-    board.innerHTML = d.counts.map((v, i) => '<div class=pet><div class=pet-head>' + imgTag(d.petOrder[i], 'pet-img') + '<em>' + v + '</em></div><div class=pet-items>' + d.petItems[i].map(icon).join('') + '</div></div>').join('');
+    board.innerHTML = d.counts.map((v, i) => '<div class=pet><div class=pet-head>' + imgTag(d.petOrder[i], 'pet-img') + '</div><div class=pet-items>' + d.petItems[i].map(icon).join('') + '</div></div>').join('');
     msg.textContent = tr('Drag each fruit to a friend', '把水果拖给小动物分一分');
     choices.innerHTML = '<div class="share-tray"><div class="share-count">' + tr('Left: ', '还剩 ') + leftCount + tr('', ' 个') + '</div><div class="apples">' + d.tray.map(it => '<div class="tray-fruit">' + icon(it) + '</div>').join('') + '</div></div>';
     Array.from(board.children).forEach((p, i) => {
