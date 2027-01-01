@@ -399,6 +399,7 @@ function draw() {
   line.hidden = document.querySelector('.track').hidden = game !== 0 || n === 4;
   board.hidden = !line.hidden;
   line.innerHTML = board.innerHTML = choices.innerHTML = '';
+  board.classList.remove('share-grid');
   if (n === 4) {
     prompt(tr('Four stars!', '拿到四颗星啦！')); board.innerHTML = imgTag(PETS[offset % PETS.length], '', '180px');
     msg.textContent = tr('Great teamwork!', '合作愉快！');
@@ -414,19 +415,20 @@ function draw() {
     if (n === 0) speakClipOrTts('q_pattern', tr('What comes next?', '下一个是什么？'));
     line.className = level ? 'in long' : 'in';
     line.innerHTML = locoImg + seq.slice(0, -1).map(i => '<div class=car>' + icon(i) + '</div>').join('') + '<div class=car id=hole>?</div>';
+    if (level) later(() => { line.scrollTo({ left: line.scrollWidth, behavior: 'smooth' }); }, 420);
     msg.textContent = tr('Tap or drag to the train', '点一点，或把图案拖上火车');
     buttons(d.options, icon, i => fruits()[i], guess);
     Array.from(choices.children).forEach((b, i) => dragFruit(b, d.options[i]));
   } else if (game === 1) {
     prompt(tr('How many more?', '还差几个？'), 'q_balance');
     if (n === 0) speakClipOrTts('q_balance', tr('How many more to balance?', '右边添几个才能平衡？'));
-    const pile = (x, it) => '<div class="item-num">' + x + '</div>' + gridItems(x, it);
+    const pile = (x, it) => gridItems(x, it);
     if (d.equiv) {
       const eqHtml = '<div class="eq-badge">1 ' + icon(d.bigItem) + ' = 2 ' + icon(d.smallItem) + '</div>';
-      board.innerHTML = eqHtml + '<div id=pivot></div><div id=beam><div>' + pile(d.left, d.bigItem) + '</div><div>' + pile(d.have, d.smallItem) + '</div></div>';
+      board.innerHTML = eqHtml + '<div id=pivot></div><div id=beam><div>' + pile(d.left, d.bigItem) + '</div><div>' + pile(d.have, d.smallItem) + '</div></div><div class="beam-nums"><span>' + d.left + '</span><span id="beam-r-num">' + d.have + '</span></div>';
       msg.textContent = tr('Add strawberries to balance the seesaw', '右边添几颗草莓才能平衡？');
     } else {
-      board.innerHTML = '<div id=pivot></div><div id=beam><div>' + pile(d.left, d.item) + '</div><div>' + pile(d.left - d.key, d.item) + '</div></div>';
+      board.innerHTML = '<div id=pivot></div><div id=beam><div>' + pile(d.left, d.item) + '</div><div>' + pile(d.left - d.key, d.item) + '</div></div><div class="beam-nums"><span>' + d.left + '</span><span id="beam-r-num">' + (d.left - d.key) + '</span></div>';
       msg.textContent = tr('Add ' + fruitPlural()[d.item] + ' to balance the seesaw', '右边添几' + fruitPlural()[d.item] + '才能平衡？');
     }
     buttons(d.options, String, String, guess);
@@ -447,7 +449,8 @@ function draw() {
       d.counts[i]++; step++; tone(430 + i * 95); draw(); board.children[i].classList.add('pop');
       if (step === d.pets * d.each) win();
     };
-    board.innerHTML = d.counts.map((v, i) => '<div class=pet>' + imgTag(d.petOrder[i], 'pet-img') + '<em>' + v + '</em><div class=pet-items>' + repeat(v, icon(d.item)) + '</div></div>').join('');
+    board.classList.toggle('share-grid', d.pets === 4);
+    board.innerHTML = d.counts.map((v, i) => '<div class=pet><div class=pet-head>' + imgTag(d.petOrder[i], 'pet-img') + '<em>' + v + '</em></div><div class=pet-items>' + repeat(v, icon(d.item)) + '</div></div>').join('');
     msg.textContent = tr('Tap or drag to share with friends', '点一点，或拖给小动物分一分');
     choices.innerHTML = '<div class="share-tray"><div class="share-count">' + tr('Left: ', '还剩 ') + leftCount + tr('', ' 个') + '</div><div class="apples">' + repeat(leftCount, icon(d.item)) + '</div></div>';
     Array.from(board.children).forEach((p, i) => {
@@ -540,12 +543,14 @@ function replay() {
   msg.textContent = tr('Watch the fruit bounce…', '看水果跳一跳…');
   seq.slice(0, -1).forEach((x, j) => later(() => {
     const c = line.children[j + 1];
+    c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     c.classList.add('up');
     tone([440, 620, 540, 750, 880][x]);
     later(() => c.classList.remove('up'), 520);
   }, j * 540));
   later(() => {
     busy = false;
+    line.scrollTo({ left: line.scrollWidth, behavior: 'smooth' });
     msg.textContent = tr('Your turn! Which fruit is next?', '轮到你啦！下一个是什么？');
   }, (seq.length - 1) * 540 + 40);
 }
@@ -576,10 +581,13 @@ function guess(i, b) {
     const h = $('hole'); h.removeAttribute('id'); h.innerHTML = icon(i); h.classList.add('up');
   } else if (game === 1) {
     $('beam').classList.add('flat');
+    const rn = $('beam-r-num');
     if (data.equiv) {
-      $('beam').lastChild.innerHTML = '<div class="item-num">' + data.totalSmall + '</div>' + gridItems(data.totalSmall, data.smallItem);
+      $('beam').lastChild.innerHTML = gridItems(data.totalSmall, data.smallItem);
+      if (rn) rn.textContent = String(data.totalSmall);
     } else {
       $('beam').lastChild.innerHTML = $('beam').firstChild.innerHTML;
+      if (rn) rn.textContent = String(data.left);
     }
   } else if (game === 2) {
     board.lastChild.outerHTML = '<div class="stack pop"><b>' + i + '</b><div class=stack-box>' + gridItems(i, data.item) + '</div></div>';
