@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="css/styles.css" />
   <style>
     .lww-modal[hidden], #authStepHome[hidden], #authStepForm[hidden] { display: none !important; }
-    .lww-modal { position: fixed; inset: 0; z-index: 90; background: rgba(44, 62, 80, .52); display: grid; place-items: center; padding: 16px; }
-    .lww-card { background: #FFF9EC; border: 3.5px solid #4A3520; border-radius: 26px; padding: 24px 20px 18px; max-width: 390px; width: 100%; margin: 0 auto; text-align: center; box-shadow: 0 14px 34px rgba(0, 0, 0, .24); color: #2C3E50; box-sizing: border-box; }
+    .lww-modal { position: fixed; inset: 0; z-index: 90; background: rgba(44, 62, 80, .52); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; overflow-y: auto; touch-action: manipulation; }
+    .lww-card { background: #FFF9EC; border: 3.5px solid #4A3520; border-radius: 26px; padding: 24px 20px 18px; max-width: 390px; width: 100%; margin: 0 auto; text-align: center; box-shadow: 0 14px 34px rgba(0, 0, 0, .24); color: #2C3E50; box-sizing: border-box; touch-action: manipulation; }
     .lww-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .lww-lang { display: inline-flex; background: #fff; border: 2px solid #4A3520; border-radius: 999px; overflow: hidden; }
     .lww-lang button { border: 0; background: transparent; padding: 4px 12px; font: inherit; font-weight: 800; font-size: .85rem; color: #4A3520; cursor: pointer; }
@@ -35,7 +35,7 @@
     .lww-skip { background: none; border: 0; font: inherit; font-weight: 800; font-size: .92rem; color: #5C4632; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
     .lww-note { margin: 10px 0 0; font-size: .76rem; font-weight: 600; color: #8C7762; }
     .lww-form { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-    .lww-input { width: 100%; padding: 10px 14px; border-radius: 14px; border: 2.5px solid #4A3520; background: #fff; font: inherit; font-size: 1rem; font-weight: 600; color: #2C3E50; box-sizing: border-box; }
+    .lww-input { width: 100%; padding: 10px 14px; border-radius: 14px; border: 2.5px solid #4A3520; background: #fff; font: inherit; font-size: 1rem; font-weight: 600; color: #2C3E50; box-sizing: border-box; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
     .lww-back { align-self: flex-start; background: none; border: 0; font: inherit; font-weight: 800; color: #2E90D9; padding: 0; cursor: pointer; }
   </style>
 </head>
@@ -45,6 +45,7 @@
     <header class="top-bar">
       <div class="brand" aria-label="Little Writing">
         <a href="../" title="Back to LittleWeiWei" aria-label="Back to LittleWeiWei" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#FFF3C4;border:2px solid #FFD447;font-size:1.1rem;flex-shrink:0">🏠</a>
+        <img class="brand-logo" src="img/icon-192.png" alt="Little Writing" />
         <span class="brand-icon">✏️</span>
         <span class="brand-title">Little Writing</span>
       </div>

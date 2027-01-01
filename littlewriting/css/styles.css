@@ -65,6 +65,16 @@ html, body {
   font-size: 1.6rem;
 }
 
+.brand-logo {
+  display: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 2px solid #FFD447;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 .category-tabs {
   display: flex;
   gap: 10px;
@@ -1007,11 +1017,17 @@ html, body {
     flex-shrink: 0;
   }
 
-  .brand-icon {
-    font-size: 1.2rem;
+  .brand-icon,
+  .brand-title {
+    display: none;
+  }
+  .brand-logo {
+    display: block;
   }
   .brand a { width: 28px !important; height: 28px !important; font-size: .95rem !important; }
-  #authStatusBtn { padding: 3px 6px !important; font-size: .78rem !important; max-width: 82px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #authStatusLbl { display: none; }
+  #authStatusBtn { width: 30px; height: 30px; padding: 0 !important; justify-content: center; border-radius: 50%; gap: 0; }
+  #authStatusBtn .pill-ava { width: 22px; height: 22px; }
 
   .top-actions {
     gap: 4px;

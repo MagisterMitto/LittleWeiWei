@@ -57,7 +57,21 @@
   .pill.stars { background: var(--accent); cursor: default; }
   .pill.stars.pop { animation: pop .45s ease; }
   .pill.on { background: var(--ink); color: #fff; }
-  .app-title { font-weight: 800; font-size: clamp(1.1rem, 3.6vw, 1.4rem); margin: 0; }
+  .app-title { font-weight: 800; font-size: clamp(1.1rem, 3.6vw, 1.4rem); margin: 0; display: flex; align-items: center; }
+  .title-logo { display: none; }
+  @media (max-width: 680px) {
+    .topbar-in { flex-wrap: nowrap; gap: 4px; }
+    .nav-group { gap: 4px; flex-wrap: nowrap; }
+    .home-lww span, #auth-status-lbl, .title-txt { display: none; }
+    .title-logo {
+      display: inline-grid; place-items: center;
+      width: 32px; height: 32px; border-radius: 10px;
+      background: #FFE066; border: 2.5px solid var(--ink);
+      font-size: 1.15rem; box-shadow: 0 2px 0 var(--ink);
+    }
+    .pill { padding: 4px 8px; font-size: .82rem; white-space: nowrap; }
+    .home-lww, #auth-status-btn { width: 32px; height: 32px; padding: 0; justify-content: center; }
+  }
 
   /* ---- Main Container ---- */
   .wrap {
@@ -331,7 +345,7 @@
     <div class="nav-group">
       <a class="pill home-lww" href="../" title="LittleWeiWei">🏠 <span>LittleWeiWei</span></a>
       <button class="pill" id="back-home" hidden>⬅ <span data-t="home">Home</span></button>
-      <h1 class="app-title" id="top-title">Little Math 小小数学</h1>
+      <h1 class="app-title" id="top-title"><span class="title-logo" aria-hidden="true">🧮</span><span class="title-txt">Little Math 小小数学</span></h1>
     </div>
     <div class="nav-group">
       <button class="pill" id="auth-status-btn" type="button" title="Account status"><span id="auth-status-ico">👤</span> <span id="auth-status-lbl">Sign in</span></button>

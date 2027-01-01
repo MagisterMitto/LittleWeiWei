@@ -1,4 +1,4 @@
-const CACHE_NAME = 'little-words-v1';
+const CACHE_NAME = 'little-words-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
