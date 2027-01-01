@@ -669,7 +669,18 @@
 
     <form class="auth-form" id="auth-step-form" hidden>
       <button class="auth-back" id="auth-back" type="button">← 返回</button>
-      <h3 id="auth-form-title" style="text-align:center;margin-bottom:6px">登录</h3>
+      <h3 id="auth-form-title" style="text-align:center;margin-bottom:4px">登录</h3>
+      <button class="auth-big google" id="auth-google-form" type="button" style="margin-bottom:4px">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="#4285F4" d="M2 6.5V18a2 2 0 0 0 2 2h3v-7.5L2 8.7V6.5z"/>
+          <path fill="#34A853" d="M22 6.5V18a2 2 0 0 1-2 2h-3v-7.5l5-3.8V6.5z"/>
+          <path fill="#FBBC05" d="M17 12.5V6l5-1.5V8.7l-5 3.8z"/>
+          <path fill="#EA4335" d="M2 6.5l10 7.5 10-7.5A2 2 0 0 0 20 5l-8 6-8-6a2 2 0 0 0-2 1.5z"/>
+          <path fill="#C5221F" d="M7 12.5V6L2 4.5v4.2l5 3.8z"/>
+        </svg>
+        <span id="auth-google-form-lbl">用 Gmail 直接登录</span>
+      </button>
+      <div style="text-align:center;font-size:.82rem;font-weight:800;color:#8C7762">— or —</div>
       <input class="auth-input" id="auth-email" type="email" placeholder="Email" required>
       <input class="auth-input" id="auth-pass" type="password" placeholder="密码 / Password" required>
       <button class="auth-big green" id="auth-submit" type="submit">继续</button>
@@ -792,6 +803,7 @@
       document.getElementById('auth-title').textContent = c.title;
       document.getElementById('auth-sub').textContent = c.sub;
       document.getElementById('auth-google-lbl').textContent = c.google;
+      document.getElementById('auth-google-form-lbl').textContent = c.google;
       document.getElementById('auth-go-login').textContent = c.login;
       document.getElementById('auth-h1').textContent = c.h1;
       document.getElementById('auth-go-reg').textContent = c.reg;
@@ -881,10 +893,12 @@
     document.getElementById('auth-skip').onclick = () => { modal.hidden = true; };
     document.getElementById('auth-zh').onclick = () => { lang = 'zh'; sync(); };
     document.getElementById('auth-en').onclick = () => { lang = 'en'; sync(); };
-    document.getElementById('auth-google').onclick = async () => {
+    const googleAction = async () => {
       const res = await window.LWWAuth.signInWithGoogle();
       if (res && res.error) showToast(res.error.message, 3200);
     };
+    document.getElementById('auth-google').onclick = googleAction;
+    document.getElementById('auth-google-form').onclick = googleAction;
     document.getElementById('auth-go-login').onclick = () => { mode = 'login'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
     document.getElementById('auth-go-reg').onclick = () => { mode = 'reg'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
     document.getElementById('auth-back').onclick = () => { stepForm.hidden = true; stepHome.hidden = false; };

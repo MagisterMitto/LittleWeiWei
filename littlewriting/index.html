@@ -188,6 +188,17 @@
       <form id="authStepForm" class="hidden" style="flex-direction:column;gap:10px;text-align:left">
         <button id="authBack" type="button" style="align-self:flex-start;background:none;border:0;font:inherit;font-weight:800;color:#2E90D9;padding:0;cursor:pointer">← 返回</button>
         <h3 id="authFormTitle" style="margin:0 0 4px;text-align:center;color:#3D2814">登录</h3>
+        <button id="authGoogleForm" type="button" style="width:100%;padding:11px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.05rem;color:#2C3E50;background:#fff;box-shadow:0 4px 0 #3D2814;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path fill="#4285F4" d="M2 6.5V18a2 2 0 0 0 2 2h3v-7.5L2 8.7V6.5z"/>
+            <path fill="#34A853" d="M22 6.5V18a2 2 0 0 1-2 2h-3v-7.5l5-3.8V6.5z"/>
+            <path fill="#FBBC05" d="M17 12.5V6l5-1.5V8.7l-5 3.8z"/>
+            <path fill="#EA4335" d="M2 6.5l10 7.5 10-7.5A2 2 0 0 0 20 5l-8 6-8-6a2 2 0 0 0-2 1.5z"/>
+            <path fill="#C5221F" d="M7 12.5V6L2 4.5v4.2l5 3.8z"/>
+          </svg>
+          <span id="authGoogleFormLbl">用 Gmail 直接登录</span>
+        </button>
+        <div style="text-align:center;font-size:.82rem;font-weight:800;color:#8C7762">— or —</div>
         <input id="authEmail" type="email" placeholder="Email" required style="width:100%;padding:10px 14px;border-radius:14px;border:2.5px solid #4A3520;background:#fff;font:inherit;font-size:1rem">
         <input id="authPass" type="password" placeholder="密码" required style="width:100%;padding:10px 14px;border-radius:14px;border:2.5px solid #4A3520;background:#fff;font:inherit;font-size:1rem">
         <button id="authSubmit" type="submit" style="width:100%;padding:12px 16px;border-radius:999px;border:3px solid #3D2814;font:inherit;font-weight:800;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#52D068 0%,#2AA844 100%);box-shadow:0 4px 0 #3D2814;cursor:pointer">登录</button>

@@ -787,6 +787,7 @@ loadCurrentItem();
     document.getElementById('authTitle').textContent = c.title;
     document.getElementById('authSub').textContent = c.sub;
     document.getElementById('authGoogleLbl').textContent = c.google;
+    document.getElementById('authGoogleFormLbl').textContent = c.google;
     document.getElementById('authGoLogin').textContent = c.login;
     document.getElementById('authH1').textContent = c.h1;
     document.getElementById('authGoReg').textContent = c.reg;
@@ -807,10 +808,12 @@ loadCurrentItem();
   document.getElementById('authSkip').onclick = dismiss;
   document.getElementById('authZh').onclick = () => { lang = 'zh'; sync(); };
   document.getElementById('authEn').onclick = () => { lang = 'en'; sync(); };
-  document.getElementById('authGoogle').onclick = async () => {
+  const googleAction = async () => {
     const res = await window.LWWAuth.signInWithGoogle();
     if (res && res.error) alert(res.error.message);
   };
+  document.getElementById('authGoogle').onclick = googleAction;
+  document.getElementById('authGoogleForm').onclick = googleAction;
   document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); stepForm.style.display = 'flex'; formMsg.textContent = ''; sync(); };
   document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); stepForm.style.display = 'flex'; formMsg.textContent = ''; sync(); };
   document.getElementById('authBack').onclick = () => { stepForm.classList.add('hidden'); stepForm.style.display = ''; stepHome.classList.remove('hidden'); };
