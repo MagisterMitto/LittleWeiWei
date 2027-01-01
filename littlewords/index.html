@@ -819,6 +819,10 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
       <input class="auth-input" id="auth-pass" type="password" placeholder="密码" required>
       <button class="auth-big green" id="auth-submit" type="submit">登录</button>
       <p class="auth-note" id="auth-form-msg" style="text-align:center"></p>
+      <div style="text-align:center;font-size:.86rem;font-weight:700;color:#5C4632;border-top:1px solid rgba(74,53,32,.14);padding-top:10px;margin-top:4px">
+        <span id="auth-switch-txt">还没有账号？</span>
+        <button type="button" id="auth-switch-btn" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:#2E90D9;text-decoration:underline;cursor:pointer">免费创建新账号</button>
+      </div>
     </form>
   </div>
 </div>
@@ -2537,16 +2541,20 @@ if ('serviceWorker' in navigator) {
       skip: '先玩，之后再绑定', note: '登入只用来保存进度，不会寄广告。',
       back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
       pass: '密码 (至少6位)', submitLogin: '登录', submitReg: '创建账号',
+      swToRegTxt: '还没有账号？', swToRegBtn: '免费创建新账号',
+      swToLogTxt: '已经有账号了？', swToLogBtn: '直接登录',
       checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
     },
     en: {
       title: 'Welcome to LittleWeiWei!', sub: 'Keep your progress across phones & devices.',
-      google: 'Continue with Google / Gmail',
+      google: 'Continue with Gmail',
       login: 'I have an account · Sign in', h1: 'Already have an account? Sign in with email + password',
       reg: 'Create New Account', h2: 'First time: enter email & password to register',
       skip: 'Play first, link later', note: 'Email is only used to save progress. No spam.',
       back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
       pass: 'Password (min 6 chars)', submitLogin: 'Sign in', submitReg: 'Create Account',
+      swToRegTxt: "Don't have an account yet?", swToRegBtn: 'Create free account',
+      swToLogTxt: 'Already have an account?', swToLogBtn: 'Sign in',
       checkMail: 'Account created! Check your email inbox to confirm.'
     }
   };
@@ -2563,6 +2571,8 @@ if ('serviceWorker' in navigator) {
     $('#auth-back').textContent = c.back;
     $('#auth-form-title').textContent = mode === 'login' ? c.fLogin : c.fReg;
     $('#auth-pass').placeholder = c.pass;
+    $('#auth-switch-txt').textContent = mode === 'login' ? c.swToRegTxt : c.swToLogTxt;
+    $('#auth-switch-btn').textContent = mode === 'login' ? c.swToRegBtn : c.swToLogBtn;
     const sub = $('#auth-submit');
     sub.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
     sub.className = 'auth-big ' + (mode === 'login' ? 'green' : 'blue');
@@ -2581,6 +2591,7 @@ if ('serviceWorker' in navigator) {
   $('#auth-go-login').onclick = () => { mode = 'login'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
   $('#auth-go-reg').onclick = () => { mode = 'reg'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
   $('#auth-back').onclick = () => { stepForm.hidden = true; stepHome.hidden = false; };
+  $('#auth-switch-btn').onclick = () => { mode = mode === 'login' ? 'reg' : 'login'; formMsg.textContent = ''; sync(); };
   stepForm.onsubmit = async (e) => {
     e.preventDefault();
     const email = $('#auth-email').value.trim(), pass = $('#auth-pass').value;

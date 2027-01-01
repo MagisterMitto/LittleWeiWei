@@ -764,16 +764,20 @@ loadCurrentItem();
       skip: '先玩，之后再绑定', note: '登入只用来保存进度，不会寄广告。',
       back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
       pass: '密码 (至少6位)', submitLogin: '登录', submitReg: '创建账号',
+      swToRegTxt: '还没有账号？', swToRegBtn: '免费创建新账号',
+      swToLogTxt: '已经有账号了？', swToLogBtn: '直接登录',
       checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
     },
     en: {
       title: 'Welcome to LittleWeiWei!', sub: 'Keep your progress across phones & devices.',
-      google: 'Continue with Google / Gmail',
+      google: 'Continue with Gmail',
       login: 'I have an account · Sign in', h1: 'Already have an account? Sign in with email + password',
       reg: 'Create New Account', h2: 'First time: enter email & password to register',
       skip: 'Play first, link later', note: 'Email is only used to save progress. No spam.',
       back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
       pass: 'Password (min 6 chars)', submitLogin: 'Sign in', submitReg: 'Create Account',
+      swToRegTxt: "Don't have an account yet?", swToRegBtn: 'Create free account',
+      swToLogTxt: 'Already have an account?', swToLogBtn: 'Sign in',
       checkMail: 'Account created! Check your email inbox to confirm.'
     }
   };
@@ -797,6 +801,8 @@ loadCurrentItem();
     document.getElementById('authBack').textContent = c.back;
     document.getElementById('authFormTitle').textContent = mode === 'login' ? c.fLogin : c.fReg;
     document.getElementById('authPass').placeholder = c.pass;
+    document.getElementById('authSwitchTxt').textContent = mode === 'login' ? c.swToRegTxt : c.swToLogTxt;
+    document.getElementById('authSwitchBtn').textContent = mode === 'login' ? c.swToRegBtn : c.swToLogBtn;
     const sub = document.getElementById('authSubmit');
     sub.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
     sub.style.background = mode === 'login'
@@ -817,6 +823,7 @@ loadCurrentItem();
   document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); stepForm.style.display = 'flex'; formMsg.textContent = ''; sync(); };
   document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); stepForm.style.display = 'flex'; formMsg.textContent = ''; sync(); };
   document.getElementById('authBack').onclick = () => { stepForm.classList.add('hidden'); stepForm.style.display = ''; stepHome.classList.remove('hidden'); };
+  document.getElementById('authSwitchBtn').onclick = () => { mode = mode === 'login' ? 'reg' : 'login'; formMsg.textContent = ''; sync(); };
   stepForm.onsubmit = async (e) => {
     e.preventDefault();
     const email = document.getElementById('authEmail').value.trim();

@@ -133,7 +133,33 @@
   }
   .user-ava {
     width: 28px; height: 28px; border-radius: 50%; background: #0F8B78; color: #fff;
-    display: grid; place-items: center; font-weight: 800; font-size: .85rem; text-transform: uppercase;
+    display: grid; place-items: center; font-weight: 800; font-size: .85rem; text-transform: uppercase; overflow: hidden;
+  }
+  .user-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prof-ava-row { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .prof-ava-big {
+    width: 68px; height: 68px; border-radius: 50%; border: 3px solid #4A3520; overflow: hidden;
+    background: #FFD65A; display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; color: #3D2814; flex-shrink: 0;
+  }
+  .prof-ava-big img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prof-presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .prof-pre { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #4A3520; padding: 0; overflow: hidden; cursor: pointer; background: #fff; }
+  .prof-pre img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prof-upload {
+    background: #FFF2C7; border: 2px solid #4A3520; border-radius: 999px;
+    padding: 5px 12px; font: inherit; font-weight: 800; font-size: .82rem; cursor: pointer; color: #3D2814;
+  }
+  .auth-forgot {
+    align-self: flex-end; background: none; border: 0; padding: 0; font: inherit;
+    font-size: .85rem; font-weight: 800; color: var(--snorlax-blue); cursor: pointer;
+  }
+  .auth-switch {
+    text-align: center; font-size: .88rem; font-weight: 700; color: #5C4632;
+    border-top: 1px solid rgba(74, 53, 32, .14); padding-top: 10px; margin-top: 4px;
+  }
+  .auth-switch button {
+    background: none; border: 0; padding: 0; font: inherit; font-weight: 800;
+    color: var(--snorlax-blue); text-decoration: underline; cursor: pointer;
   }
   .user-menu {
     position: absolute; right: 0; top: calc(100% + 8px); width: 245px; z-index: 60;
@@ -533,7 +559,7 @@
           </div>
           <button class="user-menu-item" id="um-profile" type="button">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0F8B78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>Profile &amp; Goals</span>
+            <span>Edit Profile</span>
           </button>
           <button class="user-menu-item" id="um-reset" type="button">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0F8B78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
@@ -686,8 +712,13 @@
       <div style="text-align:center;font-size:.82rem;font-weight:800;color:#8C7762">— or —</div>
       <input class="auth-input" id="auth-email" type="email" placeholder="Email" required>
       <input class="auth-input" id="auth-pass" type="password" placeholder="密码 / Password" required>
+      <button class="auth-forgot" id="auth-forgot" type="button">忘记密码？</button>
       <button class="auth-big green" id="auth-submit" type="submit">继续</button>
       <p class="auth-note" id="auth-form-msg" style="text-align:center"></p>
+      <div class="auth-switch">
+        <span id="auth-switch-txt">还没有账号？</span>
+        <button type="button" id="auth-switch-btn">免费创建新账号</button>
+      </div>
     </form>
   </div>
 </div>
@@ -695,16 +726,25 @@
 <div class="auth-modal" id="profile-modal" hidden role="dialog" aria-modal="true" aria-labelledby="prof-title">
   <div class="auth-card" style="text-align:left">
     <div class="auth-top">
-      <h3 id="prof-title" style="margin:0;font-size:1.3rem">Profile &amp; Goals</h3>
+      <h3 id="prof-title" style="margin:0;font-size:1.3rem">Edit Profile / 个人资料</h3>
       <button class="auth-close" id="prof-close" type="button" aria-label="Close">✕</button>
     </div>
-    <p style="margin:0 0 12px;font-weight:700;color:#5C4632" id="prof-stars"></p>
     <form class="auth-form" id="prof-form">
-      <label style="font-weight:800;font-size:.9rem">Kid's Name / 宝贝名字</label>
-      <input class="auth-input" id="prof-name" type="text" placeholder="e.g. WeiWei">
-      <label style="font-weight:800;font-size:.9rem">Daily Star Goal / 每日星星目标</label>
-      <input class="auth-input" id="prof-goal" type="number" min="1" max="50" value="5">
-      <button class="auth-big green" type="submit" style="margin-top:4px">Save / 保存</button>
+      <label style="font-weight:800;font-size:.9rem">Profile Picture / 头像</label>
+      <div class="prof-ava-row">
+        <div class="prof-ava-big" id="prof-ava-preview">U</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="prof-presets">
+            <button type="button" class="prof-pre" data-ava="./littleweiwei-logo.jpg" title="LittleWeiWei"><img src="./littleweiwei-logo.jpg" alt=""></button>
+            <button type="button" class="prof-pre" data-ava="./littlewords/little-words-img/icon-192.png" title="Little Words"><img src="./littlewords/little-words-img/icon-192.png" alt=""></button>
+            <button type="button" class="prof-pre" data-ava="./littlewriting/img/icon-192.png" title="Little Writing"><img src="./littlewriting/img/icon-192.png" alt=""></button>
+            <label class="prof-upload">📷 Upload<input id="prof-file" type="file" accept="image/*" hidden></label>
+          </div>
+        </div>
+      </div>
+      <label style="font-weight:800;font-size:.9rem">Display Name / 显示名称</label>
+      <input class="auth-input" id="prof-name" type="text" placeholder="e.g. WeiWei" maxlength="24">
+      <button class="auth-big green" type="submit" style="margin-top:6px">Save / 保存</button>
     </form>
   </div>
 </div>
@@ -760,10 +800,15 @@
       const userObj = window.LWWAuth ? await window.LWWAuth.getUser() : null;
       currentEmail = userObj && userObj.email ? userObj.email : '';
       if (currentEmail) {
-        const name = currentEmail.split('@')[0];
+        let localProf = {};
+        try { localProf = JSON.parse(localStorage.getItem('lww-profile') || '{}'); } catch {}
+        const meta = (userObj && userObj.user_metadata) || {};
+        const name = localProf.display_name || meta.display_name || currentEmail.split('@')[0];
+        const avatar = localProf.avatar_url || meta.avatar_url || '';
         navAuth.hidden = true;
         userWrap.hidden = false;
-        document.getElementById('user-ava').textContent = name[0] || 'U';
+        const avaEl = document.getElementById('user-ava');
+        avaEl.innerHTML = avatar ? `<img src="${avatar}" alt="">` : (name[0] || 'U').toUpperCase();
         document.getElementById('user-short').textContent = name;
         document.getElementById('um-name').textContent = name;
         document.getElementById('um-email').textContent = currentEmail;
@@ -786,6 +831,9 @@
         skip: '先玩，之后再绑定', note: '登入只用来保存进度，不会寄广告。',
         back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
         pass: '密码 (至少6位)', submitLogin: '登录', submitReg: '创建账号',
+        forgot: '忘记密码？',
+        swToRegTxt: '还没有账号？', swToRegBtn: '免费创建新账号',
+        swToLogTxt: '已经有账号了？', swToLogBtn: '直接登录',
         checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
       },
       en: {
@@ -796,6 +844,9 @@
         skip: 'Play first, link later', note: 'Email is only used to save progress. No spam.',
         back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
         pass: 'Password (min 6 chars)', submitLogin: 'Sign in', submitReg: 'Create Account',
+        forgot: 'Forgot password?',
+        swToRegTxt: "Don't have an account yet?", swToRegBtn: 'Create free account',
+        swToLogTxt: 'Already have an account?', swToLogBtn: 'Sign in',
         checkMail: 'Account created! Check your email inbox to confirm.'
       }
     };
@@ -816,6 +867,11 @@
       document.getElementById('auth-back').textContent = c.back;
       document.getElementById('auth-form-title').textContent = mode === 'login' ? c.fLogin : c.fReg;
       document.getElementById('auth-pass').placeholder = c.pass;
+      const fBtn = document.getElementById('auth-forgot');
+      fBtn.textContent = c.forgot;
+      fBtn.hidden = mode !== 'login';
+      document.getElementById('auth-switch-txt').textContent = mode === 'login' ? c.swToRegTxt : c.swToLogTxt;
+      document.getElementById('auth-switch-btn').textContent = mode === 'login' ? c.swToRegBtn : c.swToLogBtn;
       const subBtn = document.getElementById('auth-submit');
       subBtn.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
       subBtn.className = 'auth-big ' + (mode === 'login' ? 'green' : 'blue');
@@ -856,27 +912,50 @@
         userPillBtn.setAttribute('aria-expanded', 'false');
       }
     });
+    let pendingAvatar = '';
+    const renderProfAva = (src, name) => {
+      const el = document.getElementById('prof-ava-preview');
+      el.innerHTML = src ? `<img src="${src}" alt="">` : (name[0] || 'U').toUpperCase();
+    };
     document.getElementById('um-profile').onclick = () => {
       userMenu.hidden = true;
-      const sWords = +(localStorage.getItem('lw-stars') || 0);
-      const sWrite = +(localStorage.getItem('littleWriting_stars') || 0);
-      const sMath = +(localStorage.getItem('lm-stars') || 0);
-      document.getElementById('prof-stars').textContent = `⭐ Total Stars: ${sWords + sWrite + sMath} (Words ${sWords} · Writing ${sWrite} · Math ${sMath})`;
-      try {
-        const p = JSON.parse(localStorage.getItem('lww-profile') || '{}');
-        document.getElementById('prof-name').value = p.name || '';
-        document.getElementById('prof-goal').value = p.goal || 5;
-      } catch {}
+      let p = {};
+      try { p = JSON.parse(localStorage.getItem('lww-profile') || '{}'); } catch {}
+      const name = p.display_name || (currentEmail ? currentEmail.split('@')[0] : '');
+      pendingAvatar = p.avatar_url || '';
+      document.getElementById('prof-name').value = name;
+      renderProfAva(pendingAvatar, name);
       profModal.hidden = false;
+    };
+    document.querySelectorAll('.prof-pre').forEach(b => {
+      b.onclick = () => {
+        pendingAvatar = b.dataset.ava;
+        renderProfAva(pendingAvatar, document.getElementById('prof-name').value || 'U');
+      };
+    });
+    document.getElementById('prof-file').onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
+        const cx = cv.getContext('2d');
+        const sz = Math.min(img.width, img.height);
+        cx.drawImage(img, (img.width - sz) / 2, (img.height - sz) / 2, sz, sz, 0, 0, 128, 128);
+        pendingAvatar = cv.toDataURL('image/jpeg', 0.82);
+        renderProfAva(pendingAvatar, document.getElementById('prof-name').value || 'U');
+        URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(file);
     };
     document.getElementById('prof-close').onclick = () => { profModal.hidden = true; };
     document.getElementById('prof-form').onsubmit = async (e) => {
       e.preventDefault();
-      const name = document.getElementById('prof-name').value.trim();
-      const goal = +document.getElementById('prof-goal').value || 5;
-      await window.LWWAuth.updateProfile({ name, goal });
+      const display_name = document.getElementById('prof-name').value.trim();
+      await window.LWWAuth.updateProfile({ display_name, avatar_url: pendingAvatar });
+      await syncNavUser();
       profModal.hidden = true;
-      showToast('✅ Profile & Goal saved!');
+      showToast('✅ Profile updated!');
     };
     document.getElementById('um-reset').onclick = async () => {
       userMenu.hidden = true;
@@ -905,6 +984,17 @@
     document.getElementById('auth-go-login').onclick = () => { mode = 'login'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
     document.getElementById('auth-go-reg').onclick = () => { mode = 'reg'; stepHome.hidden = true; stepForm.hidden = false; formMsg.textContent = ''; sync(); };
     document.getElementById('auth-back').onclick = () => { stepForm.hidden = true; stepHome.hidden = false; };
+    document.getElementById('auth-switch-btn').onclick = () => {
+      mode = mode === 'login' ? 'reg' : 'login';
+      formMsg.textContent = '';
+      sync();
+    };
+    document.getElementById('auth-forgot').onclick = async () => {
+      const email = document.getElementById('auth-email').value.trim();
+      if (!email) { formMsg.textContent = lang === 'zh' ? '请先输入 Email 再点忘记密码。' : 'Enter your email first.'; return; }
+      const res = await window.LWWAuth.resetPassword(email);
+      formMsg.textContent = res.error ? res.error.message : (lang === 'zh' ? `已发送重设密码邮件到 ${email}` : `Reset email sent to ${email}`);
+    };
     stepForm.onsubmit = async (e) => {
       e.preventDefault();
       const email = document.getElementById('auth-email').value.trim();
