@@ -1,6 +1,18 @@
 (() => {
 const $ = id => document.getElementById(id), line = $('line'), choices = $('choices'), msg = $('msg');
 const ITEMS = ['apple', 'banana', 'strawberry', 'orange', 'ball'];
+const COLORS = [
+  { hex: '#FF4D4D', zh: '红色', en: 'Red' },     // Primary: Red
+  { hex: '#2E90FA', zh: '蓝色', en: 'Blue' },    // Primary: Blue
+  { hex: '#FFD426', zh: '黄色', en: 'Yellow' },  // Primary: Yellow
+  { hex: '#2EC46C', zh: '绿色', en: 'Green' },   // Secondary: Green
+  { hex: '#FF8A2B', zh: '橙色', en: 'Orange' },  // Secondary: Orange
+  { hex: '#9B51E0', zh: '紫色', en: 'Purple' }   // Secondary: Purple
+];
+const colorDot = i => {
+  const c = COLORS[i % COLORS.length];
+  return '<svg class="lm-ico" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="' + c.hex + '" stroke="#274662" stroke-width="6"/><path d="M32 34c5-7 12-11 20-12" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/></svg>';
+};
 const PETS = ['cat', 'bunny', 'bear', 'panda'];
 const ANIMALS = [
   { id: 'cat',     zh: '小猫', en: 'Cat',     legs: 4, ears: 2, wings: 0 },
@@ -244,7 +256,7 @@ const locoImg = '<img id="engine" src="img/train-engine.png" alt="" draggable="f
 const pictures = [imgTag('train-engine', 'tile-img'), scale, imgTag('gift-box', 'tile-img'), imgTag('cat', 'tile-img'), '<img class="tile-img" src="img/animals/cat.png" alt="" draggable="false">'];
 const names = () => tr(['Pattern Train', 'Balance It', 'Mystery Box', 'Share Fruit', 'Animal Math'], ['规律小火车', '平衡跷跷板', '神秘礼盒', '分水果', '动物数学']);
 const levels = () => tr(['Easy', 'Medium', 'Hard'], ['简单', '中等', '困难']);
-const fruits = () => tr(['Apple', 'Banana', 'Strawberry', 'Orange', 'Ball'], ['苹果', '香蕉', '草莓', '橙子', '彩球']);
+const colorNames = () => COLORS.map(c => tr(c.en, c.zh));
 const fruitPlural = () => tr(['apples', 'bananas', 'strawberries', 'oranges', 'balls'], ['个苹果', '根香蕉', '颗草莓', '个橙子', '个彩球']);
 
 function setup() {
@@ -292,7 +304,7 @@ function round() {
   if (game === 0) {
     const pattern = [['01', '10', '02', '21'], ['001', '011', '012', '022'], ['0120', '0012', '0112', '0122']][level][n];
     const count = [4, 6, 8][level] + (level && n % 2 ? 1 : 0);
-    seq = Array.from({ length: count + 1 }, (_, i) => (+pattern[i % pattern.length] + n + offset) % ITEMS.length);
+    seq = Array.from({ length: count + 1 }, (_, i) => (+pattern[i % pattern.length] + n + offset) % COLORS.length);
     data = { key: seq.at(-1), options: shuffle([...new Set(seq)]) };
   } else if (game === 1) {
     if (level === 2) {
@@ -312,7 +324,12 @@ function round() {
   } else if (game === 3) {
     const pets = 2 + level, each = 1 + ((n + offset) % (2 + level));
     const petOrder = shuffle(PETS.slice()).slice(0, pets);
-    data = { pets, each, item: (n + offset + 1) % ITEMS.length, petOrder, counts: Array(pets).fill(0) };
+    const total = pets * each;
+    const baseItem = (n + offset + 1) % ITEMS.length;
+    const tray = level === 2
+      ? Array.from({ length: total }, (_, idx) => (baseItem + idx) % 4)
+      : Array(total).fill(baseItem);
+    data = { pets, each, item: baseItem, tray: shuffle(tray), petOrder, petItems: Array.from({ length: pets }, () => []), counts: Array(pets).fill(0) };
   } else {
     const modes = ['legs', 'ears', 'legs', 'add'];
     const mode = modes[(n + offset) % modes.length];
@@ -399,7 +416,6 @@ function draw() {
   line.hidden = document.querySelector('.track').hidden = game !== 0 || n === 4;
   board.hidden = !line.hidden;
   line.innerHTML = board.innerHTML = choices.innerHTML = '';
-  board.classList.remove('share-grid');
   if (n === 4) {
     prompt(tr('Four stars!', '拿到四颗星啦！')); board.innerHTML = imgTag(PETS[offset % PETS.length], '', '180px');
     msg.textContent = tr('Great teamwork!', '合作愉快！');
@@ -414,10 +430,9 @@ function draw() {
     prompt(tr('What comes next?', '下一个是什么？'), 'q_pattern');
     if (n === 0) speakClipOrTts('q_pattern', tr('What comes next?', '下一个是什么？'));
     line.className = level ? 'in long' : 'in';
-    line.innerHTML = locoImg + seq.slice(0, -1).map(i => '<div class=car>' + icon(i) + '</div>').join('') + '<div class=car id=hole>?</div>';
-    if (level) later(() => { line.scrollTo({ left: line.scrollWidth, behavior: 'smooth' }); }, 420);
-    msg.textContent = tr('Tap or drag to the train', '点一点，或把图案拖上火车');
-    buttons(d.options, icon, i => fruits()[i], guess);
+    line.innerHTML = locoImg + seq.slice(0, -1).map(i => '<div class=car>' + colorDot(i) + '</div>').join('') + '<div class=car id=hole>?</div>';
+    msg.textContent = tr('Tap or drag a colour to the train', '点一点，或把颜色拖上火车');
+    buttons(d.options, colorDot, i => colorNames()[i], guess);
     Array.from(choices.children).forEach((b, i) => dragFruit(b, d.options[i]));
   } else if (game === 1) {
     prompt(tr('How many more?', '还差几个？'), 'q_balance');
@@ -442,36 +457,37 @@ function draw() {
     prompt(tr('Share equally', '大家一样多'), 'q_share');
     if (n === 0 && step === 0) speakClipOrTts('q_share', tr('Share equally with friends!', '分给小动物，大家一样多！'));
     const petNames = { cat: tr('Cat', '猫'), bunny: tr('Bunny', '兔子'), bear: tr('Bear', '小熊'), panda: tr('Panda', '熊猫') };
-    const leftCount = d.pets * d.each - step;
-    const giveTo = (i) => {
+    const leftCount = d.tray.length;
+    const giveTo = (i, trayIdx = 0) => {
       if (busy) return;
       if (d.counts[i] >= d.each) { hint(); return; }
+      const itemVal = d.tray.splice(trayIdx, 1)[0];
+      d.petItems[i].push(itemVal);
       d.counts[i]++; step++; tone(430 + i * 95); draw(); board.children[i].classList.add('pop');
       if (step === d.pets * d.each) win();
     };
-    board.classList.toggle('share-grid', d.pets === 4);
-    board.innerHTML = d.counts.map((v, i) => '<div class=pet><div class=pet-head>' + imgTag(d.petOrder[i], 'pet-img') + '<em>' + v + '</em></div><div class=pet-items>' + repeat(v, icon(d.item)) + '</div></div>').join('');
+    board.innerHTML = d.counts.map((v, i) => '<div class=pet><div class=pet-head>' + imgTag(d.petOrder[i], 'pet-img') + '<em>' + v + '</em></div><div class=pet-items>' + d.petItems[i].map(icon).join('') + '</div></div>').join('');
     msg.textContent = tr('Tap or drag to share with friends', '点一点，或拖给小动物分一分');
-    choices.innerHTML = '<div class="share-tray"><div class="share-count">' + tr('Left: ', '还剩 ') + leftCount + tr('', ' 个') + '</div><div class="apples">' + repeat(leftCount, icon(d.item)) + '</div></div>';
+    choices.innerHTML = '<div class="share-tray"><div class="share-count">' + tr('Left: ', '还剩 ') + leftCount + tr('', ' 个') + '</div><div class="apples">' + d.tray.map(icon).join('') + '</div></div>';
     Array.from(board.children).forEach((p, i) => {
       p.tabIndex = 0; p.role = 'button'; p.style.cursor = 'pointer';
       p.setAttribute('aria-label', petNames[d.petOrder[i]] + ' ' + d.counts[i]);
       p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } };
-      p.onclick = () => giveTo(i);
+      p.onclick = () => giveTo(i, 0);
     });
-    Array.from(choices.querySelectorAll('.apples .lm-ico')).forEach(el => {
+    Array.from(choices.querySelectorAll('.apples .lm-ico')).forEach((el, trayIdx) => {
       el.onpointerdown = e => {
         if (busy || drag) return;
         e.preventDefault();
         el.setPointerCapture(e.pointerId);
         const clone = el.cloneNode(true);
-        clone.classList.add('fly'); clone.style.width = '56px'; clone.style.height = '56px'; clone.style.visibility = 'hidden';
+        clone.classList.add('fly'); clone.style.width = '64px'; clone.style.height = '64px'; clone.style.visibility = 'hidden';
         document.body.append(clone);
         drag = { el: clone, x: e.clientX, y: e.clientY, b: el };
       };
       el.onpointermove = e => {
         if (drag?.b !== el) return;
-        Object.assign(drag.el.style, { visibility: 'visible', left: e.clientX - 28 + 'px', top: e.clientY - 28 + 'px' });
+        Object.assign(drag.el.style, { visibility: 'visible', left: e.clientX - 32 + 'px', top: e.clientY - 32 + 'px' });
         Array.from(board.children).forEach(p => {
           const r = p.getBoundingClientRect();
           p.classList.toggle('drop-hot', e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
@@ -490,8 +506,8 @@ function draw() {
           if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) hit = idx;
         });
         el.onpointercancel();
-        if (hit >= 0) giveTo(hit);
-        else if (tap) giveTo(d.counts.indexOf(Math.min(...d.counts)));
+        if (hit >= 0) giveTo(hit, trayIdx);
+        else if (tap) giveTo(d.counts.indexOf(Math.min(...d.counts)), trayIdx);
       };
     });
   } else {
@@ -540,18 +556,16 @@ function dragFruit(b, i) {
 function replay() {
   if (busy || n === 4) return;
   busy = true;
-  msg.textContent = tr('Watch the fruit bounce…', '看水果跳一跳…');
+  msg.textContent = tr('Watch the colours bounce…', '看颜色跳一跳…');
   seq.slice(0, -1).forEach((x, j) => later(() => {
     const c = line.children[j + 1];
-    c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     c.classList.add('up');
-    tone([440, 620, 540, 750, 880][x]);
+    tone([440, 523, 587, 659, 750, 880][x]);
     later(() => c.classList.remove('up'), 520);
   }, j * 540));
   later(() => {
     busy = false;
-    line.scrollTo({ left: line.scrollWidth, behavior: 'smooth' });
-    msg.textContent = tr('Your turn! Which fruit is next?', '轮到你啦！下一个是什么？');
+    msg.textContent = tr('Your turn! Which colour is next?', '轮到你啦！下一个是什么颜色？');
   }, (seq.length - 1) * 540 + 40);
 }
 
@@ -578,7 +592,7 @@ function guess(i, b) {
   if (busy) return;
   if (i !== data.key) { playWrongSfx(); hint(); return; }
   if (game === 0) {
-    const h = $('hole'); h.removeAttribute('id'); h.innerHTML = icon(i); h.classList.add('up');
+    const h = $('hole'); h.removeAttribute('id'); h.innerHTML = colorDot(i); h.classList.add('up');
   } else if (game === 1) {
     $('beam').classList.add('flat');
     const rn = $('beam-r-num');
