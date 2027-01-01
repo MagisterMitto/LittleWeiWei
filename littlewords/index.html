@@ -724,6 +724,7 @@ html:fullscreen, html:-webkit-full-screen { background: var(--paper); overflow-y
       </div>
       <div class="row">
         <a class="chip fs-btn" href="../" style="text-decoration:none;background:#FFF2C7" aria-label="Back to LittleWeiWei">🏠 <span class="lbl">LittleWeiWei</span></a>
+        <button class="chip fs-btn" id="auth-status-btn" type="button" style="background:#FFFDF7" aria-label="Account status">👤 <span class="lbl" id="auth-status-lbl">Sign in</span></button>
         <button class="chip me-btn" id="me-btn" aria-haspopup="dialog" aria-label="Made by Jack"><img src="little-words-img/jack-avatar.png" alt=""><span class="me-lbl"> Made by Jack</span></button>
         <button class="chip fs-btn share-btn" id="share-btn" aria-haspopup="dialog" aria-label="Share"><span data-emo="📤">📤</span> <span class="lbl">Share</span></button>
         <button class="stars" id="stars" aria-haspopup="dialog" aria-label="Stars and sticker book">⭐ 0</button>
@@ -2483,12 +2484,39 @@ if ('serviceWorker' in navigator) {
 })();
 
 (async () => {
-  const userObj = window.LWWAuth ? await window.LWWAuth.getUser() : null;
-  if (userObj) return;
   const modal = $('#auth-modal'), stepHome = $('#auth-step-home'), stepForm = $('#auth-step-form');
+  const statusBtn = $('#auth-status-btn'), statusLbl = $('#auth-status-lbl');
   if (!modal) return;
   const formMsg = $('#auth-form-msg');
-  let lang = 'zh', mode = 'login';
+  let lang = 'zh', mode = 'login', currentUser = null;
+  const syncStatus = async () => {
+    currentUser = window.LWWAuth ? await window.LWWAuth.getUser() : null;
+    if (statusBtn && statusLbl) {
+      if (currentUser && currentUser.email) {
+        statusLbl.textContent = currentUser.email.split('@')[0];
+        statusBtn.style.background = '#D8F3E5';
+        statusBtn.style.borderColor = '#3BB273';
+        statusBtn.title = `${currentUser.email} (Tap to sign out)`;
+      } else {
+        statusLbl.textContent = 'Sign in';
+        statusBtn.style.background = '#FFFDF7';
+        statusBtn.style.borderColor = '';
+        statusBtn.title = 'Not signed in';
+      }
+    }
+    return currentUser;
+  };
+  await syncStatus();
+  if (statusBtn) {
+    statusBtn.onclick = async () => {
+      if (currentUser) {
+        await window.LWWAuth.signOut();
+        await syncStatus();
+      } else {
+        stepHome.hidden = false; stepForm.hidden = true; formMsg.textContent = ''; sync(); modal.hidden = false;
+      }
+    };
+  }
   const COPY = {
     zh: {
       title: '欢迎来到 LittleWeiWei!', sub: '换手机、重装游戏，进度都不会不见。',
@@ -2549,10 +2577,11 @@ if ('serviceWorker' in navigator) {
       : await window.LWWAuth.signUpEmail(email, pass);
     if (res.error) { formMsg.textContent = res.error.message; return; }
     if (mode === 'reg' && (!res.data || !res.data.session)) { formMsg.textContent = COPY[lang].checkMail; return; }
+    await syncStatus();
     modal.hidden = true;
   };
   sync();
-  modal.hidden = false;
+  if (!currentUser) modal.hidden = false;
 })();
 </script>
 

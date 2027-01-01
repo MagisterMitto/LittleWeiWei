@@ -332,6 +332,7 @@
       <h1 class="app-title" id="top-title">Little Math 小小数学</h1>
     </div>
     <div class="nav-group">
+      <button class="pill" id="auth-status-btn" type="button" title="Account status">👤 <span id="auth-status-lbl">Sign in</span></button>
       <span class="pill stars" id="star-pill">⭐ <span id="star-count">0</span></span>
       <button class="pill" id="num-toggle" aria-pressed="true" title="Show numbers">123</button>
       <button class="pill" id="lang-toggle">中文</button>
@@ -1067,30 +1068,58 @@
 
   syncUI();
 
-  // ---- Shared Login Check (Supabase Auth) ----
+  // ---- Required Login Gate for Little Math (Supabase Auth) ----
   (async () => {
-    const userObj = window.LWWAuth ? await window.LWWAuth.getUser() : null;
-    if (userObj) return;
     const modal = $('#auth-modal'), stepHome = $('#auth-step-home'), stepForm = $('#auth-step-form');
+    const statusBtn = $('#auth-status-btn'), statusLbl = $('#auth-status-lbl');
     const formMsg = $('#auth-form-msg');
-    let lang = state.lang, mode = 'login';
+    let lang = state.lang, mode = 'login', currentUser = null;
+    const syncStatus = async () => {
+      currentUser = window.LWWAuth ? await window.LWWAuth.getUser() : null;
+      if (statusBtn && statusLbl) {
+        if (currentUser && currentUser.email) {
+          statusLbl.textContent = currentUser.email.split('@')[0];
+          statusBtn.style.background = '#D8F3E5';
+          statusBtn.style.borderColor = '#3BB273';
+          statusBtn.title = `${currentUser.email} (Tap to sign out)`;
+        } else {
+          statusLbl.textContent = 'Sign in';
+          statusBtn.style.background = '#FFFDF7';
+          statusBtn.style.borderColor = '';
+          statusBtn.title = 'Sign in required';
+        }
+      }
+      return currentUser;
+    };
+    await syncStatus();
+    if (statusBtn) {
+      statusBtn.onclick = async () => {
+        if (currentUser) {
+          await window.LWWAuth.signOut();
+          await syncStatus();
+          stepHome.hidden = false; stepForm.hidden = true; formMsg.textContent = ''; sync(); modal.hidden = false;
+        } else {
+          stepHome.hidden = false; stepForm.hidden = true; formMsg.textContent = ''; sync(); modal.hidden = false;
+        }
+      };
+    }
     const COPY = {
       zh: {
-        title: '欢迎来到 LittleWeiWei!', sub: '换手机、重装游戏，进度都不会不见。',
-        google: '用 Google / Gmail 直接登录',
+        title: '请先登录 LittleWeiWei!', sub: '登录后即可开始玩 Little Math 小小数学。',
+        google: '用 Gmail 直接登录',
         login: '我有账号 · 登录', h1: '已经绑定过 email 的，用 email + 密码登录',
         reg: '创建新账号', h2: '第一次用：输入 email 和密码注册',
-        skip: '先玩，之后再绑定', note: '登入只用来保存进度，不会寄广告。',
+        note: '登入只用来保存进度，不会寄广告。',
         back: '← 返回', fLogin: '我有账号 · 登录', fReg: '创建新账号',
         pass: '密码 (至少6位)', submitLogin: '登录', submitReg: '创建账号',
         checkMail: '注册成功！请去邮箱点击确认链接即可登录。'
       },
       en: {
-        title: 'Welcome to LittleWeiWei!', sub: 'Keep your progress across phones & devices.',
-        google: 'Continue with Google / Gmail',
+        title: 'Sign in to LittleWeiWei!', sub: 'Please sign in to play Little Math.',
+        google: 'Continue with Gmail',
         login: 'I have an account · Sign in', h1: 'Already have an account? Sign in with email + password',
         reg: 'Create New Account', h2: 'First time: enter email & password to register',
-        skip: 'Play first, link later', note: 'Email is only used to save progress. No spam.',
+        note: 'Email is only used to save progress. No spam.',
         back: '← Back', fLogin: 'Sign in', fReg: 'Create New Account',
         pass: 'Password (min 6 chars)', submitLogin: 'Sign in', submitReg: 'Create Account',
         checkMail: 'Account created! Check your email inbox to confirm.'
@@ -1104,7 +1133,7 @@
       $('#auth-google-lbl').textContent = c.google;
       $('#auth-go-login').textContent = c.login; $('#auth-h1').textContent = c.h1;
       $('#auth-go-reg').textContent = c.reg; $('#auth-h2').textContent = c.h2;
-      $('#auth-skip').textContent = c.skip; $('#auth-note').textContent = c.note;
+      $('#auth-note').textContent = c.note;
       $('#auth-back').textContent = c.back;
       $('#auth-form-title').textContent = mode === 'login' ? c.fLogin : c.fReg;
       $('#auth-pass').placeholder = c.pass;
@@ -1112,9 +1141,9 @@
       sub.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
       sub.className = 'auth-big ' + (mode === 'login' ? 'green' : 'blue');
     };
-    const dismiss = () => { modal.hidden = true; };
-    $('#auth-close').onclick = dismiss;
-    $('#auth-skip').onclick = dismiss;
+    // Little Math requires login: hide close & skip buttons
+    $('#auth-close').hidden = true;
+    $('#auth-skip').hidden = true;
     $('#auth-zh').onclick = () => { lang = 'zh'; sync(); };
     $('#auth-en').onclick = () => { lang = 'en'; sync(); };
     $('#auth-google').onclick = async () => {
@@ -1134,10 +1163,11 @@
         : await window.LWWAuth.signUpEmail(email, pass);
       if (res.error) { formMsg.textContent = res.error.message; return; }
       if (mode === 'reg' && (!res.data || !res.data.session)) { formMsg.textContent = COPY[lang].checkMail; return; }
+      await syncStatus();
       modal.hidden = true;
     };
     sync();
-    modal.hidden = false;
+    if (!currentUser) modal.hidden = false;
   })();
 })();
 </script>

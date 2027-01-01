@@ -718,14 +718,43 @@ loadCurrentItem();
 
 // Shared LittleWeiWei login check (Supabase Auth)
 (async () => {
-  const userObj = window.LWWAuth ? await window.LWWAuth.getUser() : null;
-  if (userObj) return;
   const modal = document.getElementById('authModal');
   const stepHome = document.getElementById('authStepHome');
   const stepForm = document.getElementById('authStepForm');
   const formMsg = document.getElementById('authFormMsg');
+  const statusBtn = document.getElementById('authStatusBtn');
+  const statusLbl = document.getElementById('authStatusLbl');
   if (!modal) return;
-  let lang = 'zh', mode = 'login';
+  let lang = 'zh', mode = 'login', currentUser = null;
+  const syncStatus = async () => {
+    currentUser = window.LWWAuth ? await window.LWWAuth.getUser() : null;
+    if (statusBtn && statusLbl) {
+      if (currentUser && currentUser.email) {
+        statusLbl.textContent = currentUser.email.split('@')[0];
+        statusBtn.style.background = '#D8F3E5';
+        statusBtn.style.borderColor = '#3BB273';
+        statusBtn.title = `${currentUser.email} (Tap to sign out)`;
+      } else {
+        statusLbl.textContent = 'Sign in';
+        statusBtn.style.background = '#FFFDF7';
+        statusBtn.style.borderColor = '#F0E4CE';
+        statusBtn.title = 'Not signed in';
+      }
+    }
+    return currentUser;
+  };
+  await syncStatus();
+  if (statusBtn) {
+    statusBtn.onclick = async () => {
+      if (currentUser) {
+        await window.LWWAuth.signOut();
+        await syncStatus();
+      } else {
+        stepHome.classList.remove('hidden'); stepForm.classList.add('hidden'); stepForm.style.display = '';
+        formMsg.textContent = ''; sync(); modal.classList.remove('hidden');
+      }
+    };
+  }
   const COPY = {
     zh: {
       title: '欢迎来到 LittleWeiWei!', sub: '换手机、重装游戏，进度都不会不见。',
@@ -796,8 +825,9 @@ loadCurrentItem();
       : await window.LWWAuth.signUpEmail(email, pass);
     if (res.error) { formMsg.textContent = res.error.message; return; }
     if (mode === 'reg' && (!res.data || !res.data.session)) { formMsg.textContent = COPY[lang].checkMail; return; }
+    await syncStatus();
     modal.classList.add('hidden');
   };
   sync();
-  modal.classList.remove('hidden');
+  if (!currentUser) modal.classList.remove('hidden');
 })();
