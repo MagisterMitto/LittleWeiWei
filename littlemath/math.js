@@ -322,14 +322,23 @@ function round() {
     const total = [3, 5, 7][level] + n, key = 1 + r % Math.min(total - 1, 2 + level);
     data = { total, key, item: (n + offset + 2) % ITEMS.length, options: shuffle([key, ...shuffle(Array.from({ length: total - 1 }, (_, i) => i + 1).filter(x => x !== key)).slice(0, level + 1)]) };
   } else if (game === 3) {
-    const pets = 2 + level, each = 1 + ((n + offset) % (2 + level));
+    const pets = 2 + level;
+    let each = 1 + ((n + offset) % (2 + level));
+    if (level === 2 && each < 2) each = 2;
     const petOrder = shuffle(PETS.slice()).slice(0, pets);
     const total = pets * each;
-    const baseItem = (n + offset + 1) % ITEMS.length;
-    const tray = level === 2
-      ? Array.from({ length: total }, (_, idx) => (baseItem + idx) % 4)
-      : Array(total).fill(baseItem);
-    data = { pets, each, item: baseItem, tray: shuffle(tray), petOrder, petItems: Array.from({ length: pets }, () => []), counts: Array(pets).fill(0) };
+    const f1 = (n + offset + 1) % ITEMS.length;
+    if (level === 2) {
+      const f2 = (f1 + 1 + (n % 3)) % ITEMS.length;
+      const q1 = Math.ceil(each / 2), q2 = Math.floor(each / 2);
+      const targetPerPet = { [f1]: q1, [f2]: q2 };
+      const tray = shuffle([...Array(pets * q1).fill(f1), ...Array(pets * q2).fill(f2)]);
+      data = { pets, each, item: f1, targetPerPet, tray, petOrder, petItems: Array.from({ length: pets }, () => []), counts: Array(pets).fill(0) };
+    } else {
+      const targetPerPet = { [f1]: each };
+      const tray = Array(total).fill(f1);
+      data = { pets, each, item: f1, targetPerPet, tray, petOrder, petItems: Array.from({ length: pets }, () => []), counts: Array(pets).fill(0) };
+    }
   } else {
     const modes = ['legs', 'ears', 'legs', 'add'];
     const mode = modes[(n + offset) % modes.length];
@@ -458,22 +467,26 @@ function draw() {
     if (n === 0 && step === 0) speakClipOrTts('q_share', tr('Share equally with friends!', '分给小动物，大家一样多！'));
     const petNames = { cat: tr('Cat', '猫'), bunny: tr('Bunny', '兔子'), bear: tr('Bear', '小熊'), panda: tr('Panda', '熊猫') };
     const leftCount = d.tray.length;
-    const giveTo = (i, trayIdx = 0) => {
+    const countOf = (arr, v) => arr.filter(x => x === v).length;
+    const giveTo = (i, trayIdx) => {
       if (busy) return;
-      if (d.counts[i] >= d.each) { hint(); return; }
-      const itemVal = d.tray.splice(trayIdx, 1)[0];
+      const itemVal = d.tray[trayIdx];
+      const maxForItem = (d.targetPerPet && d.targetPerPet[itemVal]) || d.each;
+      if (d.counts[i] >= d.each || countOf(d.petItems[i], itemVal) >= maxForItem) {
+        tone(260);
+        hint();
+        return;
+      }
+      d.tray.splice(trayIdx, 1);
       d.petItems[i].push(itemVal);
       d.counts[i]++; step++; tone(430 + i * 95); draw(); board.children[i].classList.add('pop');
       if (step === d.pets * d.each) win();
     };
     board.innerHTML = d.counts.map((v, i) => '<div class=pet><div class=pet-head>' + imgTag(d.petOrder[i], 'pet-img') + '<em>' + v + '</em></div><div class=pet-items>' + d.petItems[i].map(icon).join('') + '</div></div>').join('');
-    msg.textContent = tr('Tap or drag to share with friends', '点一点，或拖给小动物分一分');
+    msg.textContent = tr('Drag each fruit to a friend', '把水果拖给小动物分一分');
     choices.innerHTML = '<div class="share-tray"><div class="share-count">' + tr('Left: ', '还剩 ') + leftCount + tr('', ' 个') + '</div><div class="apples">' + d.tray.map(icon).join('') + '</div></div>';
     Array.from(board.children).forEach((p, i) => {
-      p.tabIndex = 0; p.role = 'button'; p.style.cursor = 'pointer';
       p.setAttribute('aria-label', petNames[d.petOrder[i]] + ' ' + d.counts[i]);
-      p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } };
-      p.onclick = () => giveTo(i, 0);
     });
     Array.from(choices.querySelectorAll('.apples .lm-ico')).forEach((el, trayIdx) => {
       el.onpointerdown = e => {
@@ -481,16 +494,16 @@ function draw() {
         e.preventDefault();
         el.setPointerCapture(e.pointerId);
         const clone = el.cloneNode(true);
-        clone.classList.add('fly'); clone.style.width = '64px'; clone.style.height = '64px'; clone.style.visibility = 'hidden';
+        clone.classList.add('fly'); clone.style.width = '76px'; clone.style.height = '76px'; clone.style.visibility = 'hidden';
         document.body.append(clone);
         drag = { el: clone, x: e.clientX, y: e.clientY, b: el };
       };
       el.onpointermove = e => {
         if (drag?.b !== el) return;
-        Object.assign(drag.el.style, { visibility: 'visible', left: e.clientX - 32 + 'px', top: e.clientY - 32 + 'px' });
+        Object.assign(drag.el.style, { visibility: 'visible', left: e.clientX - 38 + 'px', top: e.clientY - 38 + 'px' });
         Array.from(board.children).forEach(p => {
           const r = p.getBoundingClientRect();
-          p.classList.toggle('drop-hot', e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
+          p.classList.toggle('drop-hot', e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10);
         });
       };
       el.onpointercancel = () => {
@@ -499,15 +512,13 @@ function draw() {
       };
       el.onpointerup = e => {
         if (drag?.b !== el) return;
-        const tap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 16;
         let hit = -1;
         Array.from(board.children).forEach((p, idx) => {
           const r = p.getBoundingClientRect();
-          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) hit = idx;
+          if (e.clientX >= r.left - 10 && e.clientX <= r.right + 10 && e.clientY >= r.top - 10 && e.clientY <= r.bottom + 10) hit = idx;
         });
         el.onpointercancel();
         if (hit >= 0) giveTo(hit, trayIdx);
-        else if (tap) giveTo(d.counts.indexOf(Math.min(...d.counts)), trayIdx);
       };
     });
   } else {
