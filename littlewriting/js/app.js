@@ -719,9 +719,7 @@ loadCurrentItem();
 // Shared LittleWeiWei login check (Supabase Auth)
 (async () => {
   const userObj = window.LWWAuth ? await window.LWWAuth.getUser() : null;
-  let skipped = false;
-  try { skipped = sessionStorage.getItem('lww-skip-login') === '1'; } catch {}
-  if (userObj || skipped) return;
+  if (userObj) return;
   const modal = document.getElementById('authModal');
   const stepHome = document.getElementById('authStepHome');
   const stepForm = document.getElementById('authStepForm');
@@ -775,7 +773,7 @@ loadCurrentItem();
       ? 'linear-gradient(180deg,#52D068 0%,#2AA844 100%)'
       : 'linear-gradient(180deg,#4DA6FF 0%,#2278E6 100%)';
   };
-  const dismiss = () => { try { sessionStorage.setItem('lww-skip-login', '1'); } catch {} modal.classList.add('hidden'); };
+  const dismiss = () => { modal.classList.add('hidden'); };
   document.getElementById('authClose').onclick = dismiss;
   document.getElementById('authSkip').onclick = dismiss;
   document.getElementById('authZh').onclick = () => { lang = 'zh'; sync(); };
@@ -784,9 +782,9 @@ loadCurrentItem();
     const res = await window.LWWAuth.signInWithGoogle();
     if (res && res.error) alert(res.error.message);
   };
-  document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); formMsg.textContent = ''; sync(); };
-  document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); formMsg.textContent = ''; sync(); };
-  document.getElementById('authBack').onclick = () => { stepForm.classList.add('hidden'); stepHome.classList.remove('hidden'); };
+  document.getElementById('authGoLogin').onclick = () => { mode = 'login'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); stepForm.style.display = 'flex'; formMsg.textContent = ''; sync(); };
+  document.getElementById('authGoReg').onclick = () => { mode = 'reg'; stepHome.classList.add('hidden'); stepForm.classList.remove('hidden'); stepForm.style.display = 'flex'; formMsg.textContent = ''; sync(); };
+  document.getElementById('authBack').onclick = () => { stepForm.classList.add('hidden'); stepForm.style.display = ''; stepHome.classList.remove('hidden'); };
   stepForm.onsubmit = async (e) => {
     e.preventDefault();
     const email = document.getElementById('authEmail').value.trim();

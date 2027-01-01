@@ -1064,9 +1064,7 @@
   // ---- Shared Login Check (Supabase Auth) ----
   (async () => {
     const userObj = window.LWWAuth ? await window.LWWAuth.getUser() : null;
-    let skipped = false;
-    try { skipped = sessionStorage.getItem('lww-skip-login') === '1'; } catch {}
-    if (userObj || skipped) return;
+    if (userObj) return;
     const modal = $('#auth-modal'), stepHome = $('#auth-step-home'), stepForm = $('#auth-step-form');
     const formMsg = $('#auth-form-msg');
     let lang = state.lang, mode = 'login';
@@ -1108,7 +1106,7 @@
       sub.textContent = mode === 'login' ? c.submitLogin : c.submitReg;
       sub.className = 'auth-big ' + (mode === 'login' ? 'green' : 'blue');
     };
-    const dismiss = () => { try { sessionStorage.setItem('lww-skip-login', '1'); } catch {} modal.hidden = true; };
+    const dismiss = () => { modal.hidden = true; };
     $('#auth-close').onclick = dismiss;
     $('#auth-skip').onclick = dismiss;
     $('#auth-zh').onclick = () => { lang = 'zh'; sync(); };
