@@ -24,6 +24,7 @@ const gridItems = (x, itemIdx) => {
 };
 
 let zh = false, on = true, musicOn = true, voiceMode = 'cute', n = 0, busy = false, roundWon = false, seq, ctx, timers = [], drag, offset = 0;
+let curQ = { clip: '', text: '' };
 let CLIPS = null, curVoiceAudio = null, voiceTok = 0;
 fetch('audio/clips.json').then(r => r.ok ? r.json() : null).then(d => { CLIPS = d; }).catch(() => {});
 
@@ -363,7 +364,12 @@ function sortItem(i, bin) {
   const color = level === 0 ? paint[i] : bin ? '#fff9dc' : paint[(step + n + offset) % 3];
   return shape(s, color, bin ? '' : 'big');
 }
-function prompt(t) { $('title').textContent = t; }
+function prompt(t, clipKey = '') {
+  $('title').textContent = t;
+  if (clipKey) curQ = { clip: clipKey, text: t };
+  const rq = $('repeat-q');
+  if (rq) rq.hidden = !clipKey;
+}
 function buttons(items, html, label, act) {
   choices.innerHTML = '';
   items.forEach(i => {
@@ -404,7 +410,7 @@ function draw() {
   }
   const d = data;
   if (game === 0) {
-    prompt(tr('What comes next?', '下一个是什么？'));
+    prompt(tr('What comes next?', '下一个是什么？'), 'q_pattern');
     if (n === 0) speakClipOrTts('q_pattern', tr('What comes next?', '下一个是什么？'));
     line.className = level ? 'in long' : 'in';
     line.innerHTML = locoImg + seq.slice(0, -1).map(i => '<div class=car>' + icon(i) + '</div>').join('') + '<div class=car id=hole>?</div>';
@@ -412,7 +418,7 @@ function draw() {
     buttons(d.options, icon, i => fruits()[i], guess);
     Array.from(choices.children).forEach((b, i) => dragFruit(b, d.options[i]));
   } else if (game === 1) {
-    prompt(tr('How many more?', '还差几个？'));
+    prompt(tr('How many more?', '还差几个？'), 'q_balance');
     if (n === 0) speakClipOrTts('q_balance', tr('How many more to balance?', '右边添几个才能平衡？'));
     const pile = (x, it) => '<div class="item-num">' + x + '</div>' + gridItems(x, it);
     if (d.equiv) {
@@ -425,13 +431,13 @@ function draw() {
     }
     buttons(d.options, String, String, guess);
   } else if (game === 2) {
-    prompt(tr('How many are hiding?', '藏了几个？'));
+    prompt(tr('How many are hiding?', '藏了几个？'), 'q_mystery');
     if (n === 0) speakClipOrTts('q_mystery', tr('How many are hiding?', '盒子里藏了几个？'));
     board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack><b>' + (d.total - d.key) + '</b><div class=stack-box>' + gridItems(d.total - d.key, d.item) + '</div></div><strong>+</strong>' + gift;
     msg.textContent = tr(d.total + ' ' + fruitPlural()[d.item] + ' in all', '一共有 ' + d.total + ' ' + fruitPlural()[d.item]);
     buttons(d.options, String, String, guess);
   } else if (game === 3) {
-    prompt(tr('Share equally', '大家一样多'));
+    prompt(tr('Share equally', '大家一样多'), 'q_share');
     if (n === 0 && step === 0) speakClipOrTts('q_share', tr('Share equally with friends!', '分给小动物，大家一样多！'));
     const petNames = { cat: tr('Cat', '猫'), bunny: tr('Bunny', '兔子'), bear: tr('Bear', '小熊'), panda: tr('Panda', '熊猫') };
     const leftCount = d.pets * d.each - step;
@@ -492,8 +498,8 @@ function draw() {
       wings: tr('How many wings in all?', '一共有几只翅膀？'),
       add: tr('How many animals in all?', '一共有几只小动物？')
     };
-    prompt(qMap[d.mode]);
     const qClipMap = { legs: 'q_legs', ears: 'q_ears', wings: 'q_wings', add: 'q_animals' };
+    prompt(qMap[d.mode], qClipMap[d.mode]);
     speakClipOrTts(qClipMap[d.mode], qMap[d.mode]);
     const renderGrp = g => {
       const name = tr(g.a.en, g.a.zh);
@@ -613,6 +619,12 @@ $('hint').onclick = hint;
 $('lang').onclick = () => { if (!busy) { zh = !zh; save(); game < 0 ? home() : draw(); } };
 $('sound').onclick = () => { on = !on; save(); setup(); window.speechSynthesis?.cancel(); tone(620); };
 if ($('music-toggle')) $('music-toggle').onclick = () => { musicOn = !musicOn; save(); setup(); };
+if ($('repeat-q')) $('repeat-q').onclick = () => {
+  if (!curQ.clip) return;
+  const rq = $('repeat-q');
+  rq.classList.remove('pop'); void rq.offsetWidth; rq.classList.add('pop');
+  speakClipOrTts(curQ.clip, curQ.text);
+};
 
 const settingsModal = $('settings-modal');
 if ($('settings-btn') && settingsModal) {
