@@ -1,12 +1,9 @@
 (() => {
 const $ = id => document.getElementById(id), line = $('line'), choices = $('choices'), msg = $('msg');
-const fruit = [
-  '<path fill="#ff5346" d="M50 31C0 7 2 77 32 90Q42 94 50 89Q66 98 78 81C100 46 81 15 50 31Z"/><path d="M49 31Q49 17 41 10"/><path fill="#79c83c" d="M50 24Q51 3 77 8Q74 26 50 24"/>',
-  '<path fill="#ffda37" d="M68 10L80 8L83 26Q105 94 14 85L7 74Q79 63 68 10Z"/><path fill="none" stroke="#e8a12c" d="M30 77Q76 68 77 38"/>',
-  '<path fill="#ff5561" d="M50 92Q-20 28 50 24Q120 28 50 92Z"/><path fill="#78c549" d="M47 20L55 7L59 21L81 17L67 30L73 42L52 33L30 43L34 29L22 18Z"/><path stroke="#fff5ae" d="M35 52v4m15-9v4m14 1v4M49 65v4"/>',
-  '<circle cx="50" cy="56" r="36" fill="#ffa82c"/><path fill="#62bf52" d="M49 22Q57 0 81 10Q71 28 49 22"/>'
-];
-const icon = i => '<svg viewBox="0 0 100 100" stroke="#3c3540" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">' + fruit[i] + '<path stroke="white" opacity=".7" stroke-width="6" d="' + ['M24 49l3-6', 'M57 63l5-5', 'M29 44l1-1', 'M26 48l4-6'][i] + '"/></svg>';
+const ITEMS = ['apple', 'banana', 'strawberry', 'orange', 'ball'];
+const PETS = ['cat', 'bunny', 'bear', 'panda'];
+const icon = i => '<img class="lm-ico" src="img/' + ITEMS[i] + '.png" alt="" draggable="false">';
+const imgTag = (name, cls = '', w = '') => '<img class="' + cls + '" src="img/' + name + '.png" alt="" draggable="false"' + (w ? ' style="width:' + w + '"' : '') + '>';
 
 let zh = false, on = true, musicOn = true, n = 0, busy = false, roundWon = false, seq, ctx, timers = [], drag, offset = 0;
 
@@ -189,14 +186,14 @@ function renderTotalStars() {
 
 const board = $('board'), menu = $('menu'), main = document.querySelector('main'), foot = document.querySelector('footer');
 const art = (s, cls = '') => '<svg class="' + cls + '" viewBox="0 0 160 150" stroke="#273e54" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">' + s + '</svg>';
-const gift = art('<rect x="21" y="61" width="118" height="78" rx="12" fill="#ff6b62"/><path fill="#ffce4a" d="M80 52Q10 40 37 13Q62 -3 80 52Q98 -3 123 13Q150 40 80 52Z"/><rect x="12" y="47" width="136" height="31" rx="9" fill="#ff9480"/><path d="M68 47h24v92H68Z" fill="#ffdb54"/><path d="M73 94q0-8 8-8t7 9q0 4-8 9v4m0 10v1" fill="none"/>', 'box');
 const scale = art('<path fill="#ffb443" d="M79 80l33 54H47Z"/><path stroke-width="13" d="M14 89h132"/><circle cx="80" cy="92" r="10" fill="#fff"/><rect x="14" y="42" width="46" height="40" rx="9" fill="#ff7767"/><circle cx="122" cy="58" r="24" fill="#49c6b2"/><path d="M30 61h1m12 0h1m70-4h1m14 0h1"/>');
-const cat = art('<path fill="#ffb940" d="M22 68L23 11L58 32Q80 26 102 32L137 11L138 68Q145 118 80 118Q15 118 22 68Z"/><path d="M50 59v6m60-6v6M69 72q11 17 22 0" fill="none"/><path stroke="#ff8065" stroke-width="9" d="M32 75h11m74 0h11"/><path fill="#ff6055" d="M80 91C24 67 43 151 80 138C117 151 136 67 80 91Z"/><path fill="#74bf58" d="M80 91Q84 68 106 76Q100 91 80 91Z"/><circle cx="40" cy="111" r="16" fill="#fff2cf"/><circle cx="120" cy="111" r="16" fill="#fff2cf"/>');
-const basket = art('<circle cx="43" cy="53" r="27" fill="#f76655"/><path d="M65 55L86 9L113 55Z" fill="#ffcd3a"/><rect x="94" y="31" width="48" height="46" rx="8" fill="#54c6bb"/><path fill="#e99948" d="M19 67H141L125 134H35Z"/><rect x="9" y="59" width="142" height="22" rx="9" fill="#ffcc70"/><path d="M57 97v19m23-19v19m23-19v19"/>');
-const pictures = [$('loco').innerHTML, scale, gift, cat, basket];
+const gift = imgTag('gift-box', 'box');
+const locoImg = '<img id="engine" src="img/train-engine.png" alt="" draggable="false">';
+const pictures = [imgTag('train-engine', 'tile-img'), scale, imgTag('gift-box', 'tile-img'), imgTag('cat', 'tile-img'), imgTag('basket', 'tile-img')];
 const names = () => tr(['Pattern Train', 'Balance It', 'Mystery Box', 'Share Fruit', 'Sort It'], ['规律小火车', '平衡跷跷板', '神秘礼盒', '分水果', '分类小篮子']);
 const levels = () => tr(['Easy', 'Medium', 'Hard'], ['简单', '中等', '困难']);
-const fruits = () => tr(['Apple', 'Banana', 'Strawberry', 'Orange'], ['苹果', '香蕉', '草莓', '橙子']);
+const fruits = () => tr(['Apple', 'Banana', 'Strawberry', 'Orange', 'Ball'], ['苹果', '香蕉', '草莓', '橙子', '彩球']);
+const fruitPlural = () => tr(['apples', 'bananas', 'strawberries', 'oranges', 'balls'], ['个苹果', '根香蕉', '颗草莓', '个橙子', '个彩球']);
 
 function setup() {
   const isHome = game < 0;
@@ -241,17 +238,18 @@ function round() {
   if (game === 0) {
     const pattern = [['01', '10', '02', '21'], ['001', '011', '012', '022'], ['0120', '0012', '0112', '0122']][level][n];
     const count = [4, 6, 8][level] + (level && n % 2 ? 1 : 0);
-    seq = Array.from({ length: count + 1 }, (_, i) => (+pattern[i % pattern.length] + r) % 4);
+    seq = Array.from({ length: count + 1 }, (_, i) => (+pattern[i % pattern.length] + n + offset) % ITEMS.length);
     data = { key: seq.at(-1), options: shuffle([...new Set(seq)]) };
   } else if (game === 1) {
     const left = [2, 4, 7][level] + r % [2, 3, 4][level], key = 1 + (n + offset) % Math.min(left, 2 + 2 * level);
-    data = { left, key, options: picks(key) };
+    data = { left, key, item: (n + offset) % ITEMS.length, options: picks(key) };
   } else if (game === 2) {
     const total = [3, 5, 7][level] + n, key = 1 + r % Math.min(total - 1, 2 + level);
-    data = { total, key, options: shuffle([key, ...shuffle(Array.from({ length: total - 1 }, (_, i) => i + 1).filter(x => x !== key)).slice(0, level + 1)]) };
+    data = { total, key, item: (n + offset + 2) % ITEMS.length, options: shuffle([key, ...shuffle(Array.from({ length: total - 1 }, (_, i) => i + 1).filter(x => x !== key)).slice(0, level + 1)]) };
   } else if (game === 3) {
     const pets = 2 + level, each = 1 + ((n + offset) % (2 + level));
-    data = { pets, each, counts: Array(pets).fill(0) };
+    const petOrder = shuffle(PETS.slice()).slice(0, pets);
+    data = { pets, each, item: (n + offset + 1) % ITEMS.length, petOrder, counts: Array(pets).fill(0) };
   } else {
     const size = level === 2 ? 3 : 2;
     data = { options: shuffle(Array.from({ length: size }, (_, i) => i)), items: shuffle(Array.from({ length: 3 + level }, (_, i) => i % size)) };
@@ -289,10 +287,10 @@ function draw() {
   board.hidden = !line.hidden;
   line.innerHTML = board.innerHTML = choices.innerHTML = '';
   if (n === 4) {
-    prompt(tr('Four stars!', '拿到四颗星啦！')); board.innerHTML = cat; board.firstChild.style.width = '180px';
+    prompt(tr('Four stars!', '拿到四颗星啦！')); board.innerHTML = imgTag(PETS[offset % PETS.length], '', '180px');
     msg.textContent = tr('Great teamwork!', '合作愉快！');
     choices.innerHTML = '<button class=next>' + tr('Play again', '再玩一次') + '</button><button class=next>' + tr('Games', '选游戏') + '</button>';
-    choices.firstChild.onclick = () => { offset = (offset + 1) % 4; start(); };
+    choices.firstChild.onclick = () => { offset = (offset + 1) % 5; start(); };
     choices.lastChild.onclick = home;
     return;
   }
@@ -300,29 +298,30 @@ function draw() {
   if (game === 0) {
     prompt(tr('What comes next?', '下一个是什么？'));
     line.className = level ? 'in long' : 'in';
-    line.innerHTML = $('loco').innerHTML + seq.slice(0, -1).map(i => '<div class=car>' + icon(i) + '</div>').join('') + '<div class=car id=hole>?</div>';
-    msg.textContent = tr('Tap or drag a fruit to the train', '点一点，或把水果拖上火车');
+    line.innerHTML = locoImg + seq.slice(0, -1).map(i => '<div class=car>' + icon(i) + '</div>').join('') + '<div class=car id=hole>?</div>';
+    msg.textContent = tr('Tap or drag to the train', '点一点，或把图案拖上火车');
     buttons(d.options, icon, i => fruits()[i], guess);
     Array.from(choices.children).forEach((b, i) => dragFruit(b, d.options[i]));
   } else if (game === 1) {
     prompt(tr('How many more?', '还差几个？'));
-    const pile = x => repeat(x, icon(0)) + '<div>' + x + '</div>';
+    const pile = x => repeat(x, icon(d.item)) + '<div>' + x + '</div>';
     board.innerHTML = '<div id=pivot></div><div id=beam><div>' + pile(d.left) + '</div><div>' + pile(d.left - d.key) + '</div></div>';
-    msg.textContent = tr('Add apples to balance the seesaw', '右边添几个苹果才能平衡？');
+    msg.textContent = tr('Add ' + fruitPlural()[d.item] + ' to balance the seesaw', '右边添几' + fruitPlural()[d.item] + '才能平衡？');
     buttons(d.options, String, String, guess);
   } else if (game === 2) {
     prompt(tr('How many are hiding?', '藏了几个？'));
-    board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack>' + repeat(d.total - d.key, icon(2)) + '<b>' + (d.total - d.key) + '</b></div><strong>+</strong>' + gift;
-    msg.textContent = tr(d.total + ' strawberries in all', '一共有 ' + d.total + ' 颗草莓');
+    board.innerHTML = '<strong class=total>' + d.total + '</strong><strong>=</strong><div class=stack>' + repeat(d.total - d.key, icon(d.item)) + '<b>' + (d.total - d.key) + '</b></div><strong>+</strong>' + gift;
+    msg.textContent = tr(d.total + ' ' + fruitPlural()[d.item] + ' in all', '一共有 ' + d.total + ' ' + fruitPlural()[d.item]);
     buttons(d.options, String, String, guess);
   } else if (game === 3) {
     prompt(tr('Share equally', '大家一样多'));
-    board.innerHTML = d.counts.map((v, i) => '<div class=pet><span>' + ['🐱', '🐰', '🐻', '🐼'][i] + '</span><em>' + v + '</em>' + repeat(v, icon(0)) + '</div>').join('');
-    msg.textContent = tr('Tap a friend to give an apple', '点小动物分苹果') + ' · ' + (d.pets * d.each - step) + tr(' left', ' 个待分');
-    choices.innerHTML = '<div class="apples">' + repeat(d.pets * d.each - step, icon(0)) + '</div>';
+    const petNames = { cat: tr('Cat', '猫'), bunny: tr('Bunny', '兔子'), bear: tr('Bear', '小熊'), panda: tr('Panda', '熊猫') };
+    board.innerHTML = d.counts.map((v, i) => '<div class=pet>' + imgTag(d.petOrder[i], 'pet-img') + '<em>' + v + '</em>' + repeat(v, icon(d.item)) + '</div>').join('');
+    msg.textContent = tr('Tap a friend to share', '点小动物分一分') + ' · ' + (d.pets * d.each - step) + tr(' left', ' 个待分');
+    choices.innerHTML = '<div class="apples">' + repeat(d.pets * d.each - step, icon(d.item)) + '</div>';
     Array.from(board.children).forEach((p, i) => {
       p.tabIndex = 0; p.role = 'button'; p.style.cursor = 'pointer';
-      p.setAttribute('aria-label', tr(['Cat', 'Bunny', 'Bear', 'Panda'], ['猫', '兔子', '小熊', '熊猫'])[i] + ' ' + d.counts[i]);
+      p.setAttribute('aria-label', petNames[d.petOrder[i]] + ' ' + d.counts[i]);
       p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.click(); } };
       p.onclick = () => {
         if (busy) return;
@@ -370,7 +369,7 @@ function replay() {
   seq.slice(0, -1).forEach((x, j) => later(() => {
     const c = line.children[j + 1];
     c.classList.add('up');
-    tone([440, 620, 540, 750][x]);
+    tone([440, 620, 540, 750, 880][x]);
     later(() => c.classList.remove('up'), 520);
   }, j * 540));
   later(() => {
@@ -382,7 +381,7 @@ function replay() {
 function hint() {
   if (busy || n === 4) return;
   if (!game) { replay(); return; }
-  const t = tr(['', 'Count up from the smaller number', 'Count from the visible berries to the total', 'Give one to the friend with the fewest apples', level ? 'Look at the outline' : 'Look at the colour'], ['', '从小的数往上数', '从看得见的草莓数到总数', '先给苹果最少的小动物', level ? '看看轮廓' : '看看颜色'])[game];
+  const t = tr(['', 'Count up from the smaller number', 'Count from the visible ones to the total', 'Give one to the friend with the fewest', level ? 'Look at the outline' : 'Look at the colour'], ['', '从小的数往上数', '从看得见的数到总数', '先给最少的小动物', level ? '看看轮廓' : '看看颜色'])[game];
   msg.textContent = t; speech(t);
   const b = game === 3 ? board.children[data.counts.indexOf(Math.min(...data.counts))] : choices.children[data.options.indexOf(data.key)];
   b.classList.add('assist'); later(() => b.classList.remove('assist'), 1700);
@@ -396,7 +395,7 @@ function guess(i, b) {
   } else if (game === 1) {
     $('beam').classList.add('flat'); $('beam').lastChild.innerHTML = $('beam').firstChild.innerHTML;
   } else if (game === 2) {
-    board.lastChild.outerHTML = '<div class="stack pop">' + repeat(i, icon(2)) + '<b>' + i + '</b></div>';
+    board.lastChild.outerHTML = '<div class="stack pop">' + repeat(i, icon(data.item)) + '<b>' + i + '</b></div>';
   } else if (game === 4) {
     b.classList.add('pop'); tone(570); step++;
     if (step < data.items.length) { busy = true; later(draw, 430); return; }
