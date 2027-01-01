@@ -132,11 +132,9 @@ footer button:first-child,#choices .next{background:#ffda63;width:auto;aspect-ra
 .pet:active{transform:translateY(3px)}
 .pet-head{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;flex:none}
 .pet .pet-img{display:block;width:clamp(46px,9.5vw,82px);height:clamp(46px,9.5vw,82px);object-fit:contain;flex:none}
-.pet-items{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:4px;width:100%}
+.pet-items{flex:1 1 0;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:space-evenly;gap:4px;width:100%;padding:2px 0}
 .pet-items:empty{display:none}
-#board .pet svg,#board .pet .lm-ico{width:clamp(44px,min(11vw,10vh),88px);height:clamp(44px,min(11vw,10vh),88px)}
-#board .pet .pet-items:has(> :nth-child(3)) .lm-ico{width:clamp(32px,min(8.5vw,7.5vh),68px);height:clamp(32px,min(8.5vw,7.5vh),68px)}
-#board .pet .pet-items:has(> :nth-child(4)) .lm-ico{width:clamp(28px,min(7.5vw,6vh),54px);height:clamp(28px,min(7.5vw,6vh),54px)}
+#board .pet svg,#board .pet .lm-ico{flex:1 1 0;min-height:0;width:auto;height:auto;max-width:86%;max-height:115px;aspect-ratio:1;object-fit:contain}
 .pet em{display:block;font-style:normal;font-size:clamp(22px,4.5vw,34px);font-weight:950;color:#1479ba;line-height:1}
 #board .big{width:min(35vw,167px)}
 #board strong{font-size:clamp(34px,6.8vw,72px);font-weight:950;line-height:1;display:inline-flex;align-items:center;justify-content:center}
@@ -152,7 +150,9 @@ footer button:first-child,#choices .next{background:#ffda63;width:auto;aspect-ra
 .share-tray{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;touch-action:none}
 .share-count{background:#ffdb5e;border:2.5px solid #274662;border-radius:999px;padding:4px 16px;font-size:clamp(15px,3.2vw,20px);font-weight:900;box-shadow:0 3px #274662}
 .apples{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:98%;min-height:60px;touch-action:none}
-.tray-fruit{display:grid;place-items:center;width:clamp(58px,13vw,100px);height:clamp(58px,13vw,100px);touch-action:none;pointer-events:auto;cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tray-fruit{display:grid;place-items:center;width:clamp(54px,min(12vw,9.5vh),92px);height:clamp(54px,min(12vw,9.5vh),92px);touch-action:none;pointer-events:auto;cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.apples:has(> :nth-child(9)) .tray-fruit{width:clamp(42px,min(9.5vw,7.5vh),68px);height:clamp(42px,min(9.5vw,7.5vh),68px)}
+.apples:has(> :nth-child(13)) .tray-fruit{width:clamp(36px,min(8.5vw,6.2vh),54px);height:clamp(36px,min(8.5vw,6.2vh),54px)}
 .tray-fruit:active{cursor:grabbing;transform:scale(1.08)}
 .tray-fruit .lm-ico{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .animal-eq{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:clamp(6px,2vw,16px);width:100%;padding:0 4px}
@@ -219,11 +219,13 @@ footer button:first-child,#choices .next{background:#ffda63;width:auto;aspect-ra
   #board .box{width:clamp(68px,20vh,120px)}
   .animal-pics img{width:clamp(54px,16vh,96px);height:clamp(54px,16vh,96px)}
   .animal-pics:has(> :only-child) img{width:clamp(70px,21vh,120px);height:clamp(70px,21vh,120px)}
-  .pet{min-height:78px;padding:4px}
-  .pet .pet-img{width:clamp(36px,10vh,58px);height:clamp(36px,10vh,58px)}
-  #board .pet .lm-ico{width:clamp(28px,8vh,48px);height:clamp(28px,8vh,48px)}
-  #board .pet .pet-items:has(> :nth-child(3)) .lm-ico{width:clamp(22px,6vh,36px);height:clamp(22px,6vh,36px)}
-  .bottom{padding:6px 4px 8px}
+  .pet{min-height:66px;padding:4px;gap:2px}
+  .pet .pet-img{width:clamp(28px,8vh,44px);height:clamp(28px,8vh,44px)}
+  .pet-items:has(> :nth-child(3)){flex-direction:row;flex-wrap:wrap;align-content:center;gap:2px}
+  .pet-items:has(> :nth-child(3)) .lm-ico{flex:none;width:clamp(20px,6.5vh,34px);height:clamp(20px,6.5vh,34px)}
+  .share-tray{gap:4px}
+  .share-count{padding:2px 10px;font-size:13px}
+  .bottom{padding:4px 4px 6px}
   #msg{margin-bottom:4px;font-size:clamp(15px,3.2vh,20px)}
   #choices button:not(.next){width:clamp(60px,min(14vw,15vh),96px);font-size:clamp(22px,5vh,38px)}
   .tray-fruit{width:clamp(36px,10vh,54px);height:clamp(36px,10vh,54px)}
