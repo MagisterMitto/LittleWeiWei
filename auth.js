@@ -1,26 +1,53 @@
-// Shared LittleWeiWei Supabase Authentication helper
-// Paste your Supabase Project URL and Anon (publishable) Key from:
-// Supabase Dashboard -> Project Settings -> API
+// Shared LittleWeiWei Firebase Authentication helper
 (() => {
-  const SUPABASE_URL = 'https://knpeskfczecvpxwtzumc.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_N4M9g37hoML9J21waxsLoA_Gz8UfhDZ';
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyDjdQI4tu4ON-V9bf7TjJd9eqc5yt6ynJc',
+    authDomain: 'auth.littleweiwei.com',
+    projectId: 'littleweiwei-618',
+    appId: '1:328902759728:web:9d1b8600858260d38724f5'
+  };
 
-  let client = null;
-  function getClient() {
-    if (client) return client;
-    if (
-      typeof window.supabase !== 'undefined' &&
-      SUPABASE_URL.startsWith('https://') &&
-      !SUPABASE_ANON_KEY.startsWith('YOUR_')
-    ) {
-      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let authInstance = null;
+  let redirectChecked = false;
+
+  function getAuth() {
+    if (authInstance) return authInstance;
+    if (typeof window.firebase !== 'undefined' && typeof window.firebase.auth === 'function') {
+      if (!window.firebase.apps || !window.firebase.apps.length) {
+        window.firebase.initializeApp(FIREBASE_CONFIG);
+      }
+      authInstance = window.firebase.auth();
     }
-    return client;
+    return authInstance;
+  }
+
+  function formatUser(fbUser) {
+    if (!fbUser) return null;
+    return {
+      id: fbUser.uid,
+      email: fbUser.email || '',
+      user_metadata: {
+        display_name: fbUser.displayName || '',
+        avatar_url: fbUser.photoURL || ''
+      }
+    };
+  }
+
+  function waitForAuthUser(auth) {
+    return new Promise((resolve) => {
+      const unsub = auth.onAuthStateChanged(
+        (user) => {
+          unsub();
+          resolve(user || null);
+        },
+        () => resolve(null)
+      );
+    });
   }
 
   async function getUser() {
-    const sb = getClient();
-    if (!sb) {
+    const auth = getAuth();
+    if (!auth) {
       try {
         const local = localStorage.getItem('lww-user');
         return local ? { email: local } : null;
@@ -28,8 +55,14 @@
         return null;
       }
     }
-    const { data } = await sb.auth.getSession();
-    const user = data && data.session ? data.session.user : null;
+    if (!redirectChecked) {
+      redirectChecked = true;
+      try {
+        await auth.getRedirectResult();
+      } catch {}
+    }
+    const fbUser = await waitForAuthUser(auth);
+    const user = formatUser(fbUser);
     try {
       if (user && user.email) localStorage.setItem('lww-user', user.email);
       else localStorage.removeItem('lww-user');
@@ -38,60 +71,101 @@
   }
 
   async function signInWithGoogle() {
-    const sb = getClient();
-    if (!sb) return { error: { message: 'Add your Supabase URL & Anon Key in auth.js first.' } };
-    return sb.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin + window.location.pathname }
-    });
+    const auth = getAuth();
+    if (!auth) return { error: { message: 'Firebase Auth SDK not loaded.' } };
+    const provider = new window.firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      const res = await auth.signInWithPopup(provider);
+      if (res && res.user && res.user.email) {
+        try { localStorage.setItem('lww-user', res.user.email); } catch {}
+      }
+      window.location.reload();
+      return { error: null };
+    } catch (err) {
+      if (err && err.code === 'auth/popup-blocked') {
+        try {
+          await auth.signInWithRedirect(provider);
+          return { error: null };
+        } catch (redirectErr) {
+          return { error: { message: (redirectErr && redirectErr.message) || 'Google sign-in failed.' } };
+        }
+      }
+      if (err && (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request')) {
+        return { error: null };
+      }
+      return { error: { message: (err && err.message) || 'Google sign-in failed.' } };
+    }
   }
 
   async function signInEmail(email, password) {
-    const sb = getClient();
-    if (!sb) return { error: { message: 'Add your Supabase URL & Anon Key in auth.js first.' } };
-    const res = await sb.auth.signInWithPassword({ email, password });
-    if (!res.error && res.data && res.data.user) {
-      try { localStorage.setItem('lww-user', res.data.user.email || email); } catch {}
+    const auth = getAuth();
+    if (!auth) return { error: { message: 'Firebase Auth SDK not loaded.' } };
+    try {
+      const cred = await auth.signInWithEmailAndPassword(email, password);
+      const user = formatUser(cred.user);
+      if (user && user.email) {
+        try { localStorage.setItem('lww-user', user.email); } catch {}
+      }
+      return { data: { user, session: cred.user }, error: null };
+    } catch (err) {
+      return { data: null, error: { message: (err && err.message) || 'Sign in failed.' } };
     }
-    return res;
   }
 
   async function signUpEmail(email, password) {
-    const sb = getClient();
-    if (!sb) return { error: { message: 'Add your Supabase URL & Anon Key in auth.js first.' } };
-    const res = await sb.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: window.location.origin + '/' }
-    });
-    if (!res.error && res.data && res.data.session && res.data.user) {
-      try { localStorage.setItem('lww-user', res.data.user.email || email); } catch {}
+    const auth = getAuth();
+    if (!auth) return { error: { message: 'Firebase Auth SDK not loaded.' } };
+    try {
+      const cred = await auth.createUserWithEmailAndPassword(email, password);
+      if (cred && cred.user) {
+        try {
+          await cred.user.sendEmailVerification({ url: window.location.origin + '/' });
+        } catch {
+          try { await cred.user.sendEmailVerification(); } catch {}
+        }
+        await auth.signOut();
+      }
+      return { data: { user: formatUser(cred.user), session: null }, error: null };
+    } catch (err) {
+      return { data: null, error: { message: (err && err.message) || 'Sign up failed.' } };
     }
-    return res;
   }
 
   async function signOut() {
-    const sb = getClient();
+    const auth = getAuth();
     try {
       localStorage.removeItem('lww-user');
       sessionStorage.removeItem('lww-skip-login');
     } catch {}
-    if (sb) await sb.auth.signOut();
+    if (auth) await auth.signOut();
   }
 
   async function resetPassword(email) {
-    const sb = getClient();
-    if (!sb) return { error: { message: 'Supabase not configured.' } };
-    return sb.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + '/'
-    });
+    const auth = getAuth();
+    if (!auth) return { error: { message: 'Firebase Auth SDK not loaded.' } };
+    try {
+      await auth.sendPasswordResetEmail(email);
+      return { error: null };
+    } catch (err) {
+      return { error: { message: (err && err.message) || 'Password reset failed.' } };
+    }
   }
 
   async function updateProfile(meta) {
-    const sb = getClient();
+    const auth = getAuth();
     try { localStorage.setItem('lww-profile', JSON.stringify(meta)); } catch {}
-    if (!sb) return { data: null, error: null };
-    return sb.auth.updateUser({ data: meta });
+    if (!auth || !auth.currentUser) return { data: null, error: null };
+    try {
+      const profileUpdate = { displayName: (meta && meta.display_name) || '' };
+      if (meta && typeof meta.avatar_url === 'string' && meta.avatar_url.length <= 1800) {
+        profileUpdate.photoURL = meta.avatar_url;
+      }
+      await auth.currentUser.updateProfile(profileUpdate);
+      return { data: formatUser(auth.currentUser), error: null };
+    } catch (err) {
+      return { data: null, error: { message: (err && err.message) || 'Profile update failed.' } };
+    }
   }
 
   function getProfile(userObj) {
@@ -105,7 +179,7 @@
   }
 
   function isConfigured() {
-    return !!getClient();
+    return !!getAuth();
   }
 
   window.LWWAuth = { getUser, getProfile, signInWithGoogle, signInEmail, signUpEmail, signOut, resetPassword, updateProfile, isConfigured };
