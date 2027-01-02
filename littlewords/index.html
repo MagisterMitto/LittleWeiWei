@@ -408,6 +408,22 @@ header > .row > .chip, header > .row > .stars { white-space: nowrap; }
 .tile.talking .art *, .choice.right .art * { animation-duration: .6s !important; }
 /* ✨ Still: every picture stops (cards still bounce when tapped, so children see what they touched) */
 body.still .pic .emo, body.still .ex .emo, body.still .art, body.still .art *, body.still .letter-pic span, body.still .blob, body.still .cnt span { animation: none !important; }
+.art-img { aspect-ratio: 1; object-fit: contain; }
+.art-img.mv-blink { animation: m-squish 2.6s ease-in-out infinite; }
+.art-img.mv-wiggle { animation: m-wiggle 1.8s ease-in-out infinite; }
+.art-img.mv-sniff { animation: m-sniff 2.4s ease-in-out infinite; }
+.art-img.mv-chomp { animation: m-chomp 1.4s ease-in-out infinite; }
+.art-img.mv-wag { animation: m-wiggle 1.3s ease-in-out infinite; }
+.art-img.mv-kiss { animation: m-pop 1.8s ease-in-out infinite; }
+.art-img.mv-bob, .art-img.mv-none { animation: m-bob 2.2s ease-in-out infinite; }
+.art-img.mv-wave { transform-origin: center bottom; animation: m-wave 1.6s ease-in-out infinite; }
+.art-img.mv-tap { transform-origin: left bottom; animation: m-tap 1.3s ease-in-out infinite; }
+.art-img.mv-flex { animation: m-flex 2s ease-in-out infinite; }
+.art-img.mv-sway { transform-origin: center top; animation: m-wiggle 2.8s ease-in-out infinite; }
+.art-img.mv-tilt, .art-img.mv-person { transform-origin: center bottom; animation: m-tilt 2.6s ease-in-out infinite; }
+.tile:nth-child(2n) .art-img { animation-delay: -1.1s; }
+.tile:nth-child(3n) .art-img { animation-delay: -2.3s; }
+.tile.talking .art-img, .choice.right .art-img { animation-duration: .6s !important; }
 @keyframes m-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
 @keyframes m-drive { 0%,100% { transform: translateX(-5%) rotate(-2deg); } 50% { transform: translateX(5%) rotate(2deg); } }
 @keyframes m-squish { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.06,.94); } }
@@ -1358,7 +1374,14 @@ const PART_MOVE = { eyes:'blink', ear:'wiggle', nose:'sniff', mouth:'chomp', ton
   hand:'wave', finger:'wag', nails:'bob', foot:'tap', toes:'wiggle', arm:'flex', knee:'flex', hair:'sway', face:'', head:'tilt', shoulder:'shrug' };
 Object.entries(PART).forEach(([k, f]) => { ART['b-' + k] = () => svgA(f(), null, 'mv-' + (PART_MOVE[k] || 'none')); });
 Object.entries(PEOPLE).forEach(([k, p]) => { ART['p-' + k] = () => svgA(person(p), p.bg, 'mv-' + (p.move || 'person')); });
-const artHTML = key => (ART[key] ? ART[key]() : '');
+const CUSTOM_ART = new Set(['b-arm','b-ear','b-eyes','b-face','b-finger','b-foot','b-hair','b-hand','b-head','b-knee','b-lips','b-mouth','b-nails','b-nose','b-toes','b-tongue','b-tooth','p-dad','p-bigbro']);
+const artHTML = key => {
+  if (CUSTOM_ART.has(key)) {
+    const mv = key.startsWith('b-') ? (PART_MOVE[key.slice(2)] || 'bob') : (PEOPLE[key.slice(2)]?.move || 'person');
+    return `<img class="art art-img mv-${mv}" src="little-words-img/custom/${key}.png" alt="" loading="lazy">`;
+  }
+  return ART[key] ? ART[key]() : '';
+};
 
 /* dice-style spots on a 3×3 board (cells 0–8); 10 uses two rows of five */
 const SPOTS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8], 7:[0,2,3,4,5,6,8], 8:[0,1,2,3,5,6,7,8], 9:[0,1,2,3,4,5,6,7,8]};
