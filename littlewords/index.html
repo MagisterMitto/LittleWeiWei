@@ -1375,7 +1375,7 @@ const PART_MOVE = { eyes:'blink', ear:'wiggle', nose:'sniff', mouth:'chomp', ton
   hand:'wave', finger:'wag', nails:'bob', foot:'tap', toes:'wiggle', arm:'flex', knee:'flex', hair:'sway', face:'', head:'tilt', shoulder:'shrug' };
 Object.entries(PART).forEach(([k, f]) => { ART['b-' + k] = () => svgA(f(), null, 'mv-' + (PART_MOVE[k] || 'none')); });
 Object.entries(PEOPLE).forEach(([k, p]) => { ART['p-' + k] = () => svgA(person(p), p.bg, 'mv-' + (p.move || 'person')); });
-const CUSTOM_ART = new Set(['b-arm','b-ear','b-eyes','b-face','b-finger','b-foot','b-hair','b-hand','b-head','b-knee','b-lips','b-mouth','b-nails','b-nose','b-toes','b-tongue','b-tooth','p-dad','p-bigbro']);
+const CUSTOM_ART = new Set(['b-arm','b-ear','b-eyes','b-face','b-finger','b-foot','b-hair','b-hand','b-head','b-knee','b-lips','b-mouth','b-nails','b-nose','b-toes','b-tongue','b-tooth','p-artist','p-astronaut','p-aunt','p-baby','p-baker','p-bigbro','p-bigsis','p-builder','p-chef','p-dad','p-dentist','p-doctor','p-driver','p-farmer','p-fire','p-fisher','p-grandma','p-grandma2','p-grandpa','p-grandpa2','p-lilbro','p-lilsis','p-mail','p-mom','p-nurse','p-pilot','p-police','p-scientist','p-singer','p-teacher','p-uncle']);
 const artHTML = key => {
   if (CUSTOM_ART.has(key)) {
     const mv = key.startsWith('b-') ? (PART_MOVE[key.slice(2)] || 'bob') : (PEOPLE[key.slice(2)]?.move || 'person');
